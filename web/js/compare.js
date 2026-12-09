@@ -6,7 +6,7 @@
    initCompare() 只负责把它们接到界面上。
    依赖注入（避免跨模块共享作用域）：$ / esc / analyze / toast
 */
-import { fmtFull } from './engine.js?v=20261209u';
+import { fmtFull } from './engine.js?v=20261210c';
 
 const CKEY = 'hl_cmp';
 const MAX = 4;
@@ -144,7 +144,7 @@ export function sanitizeList(arr) {
 }
 
 /* shareCompare(list, verdict)：由 app 注入（对比成图在 share.js，避免模块反向依赖） */
-export function initCompare({ $, esc, analyze, toast, shareCompare }) {
+export function initCompare({ $, esc, analyze, toast, shareCompare, onAdd }) {
   let list = read();
 
   function read() {
@@ -164,6 +164,7 @@ export function initCompare({ $, esc, analyze, toast, shareCompare }) {
     if (list.length >= MAX) { toast(`最多对比 ${MAX} 个号码，请先移除一个`); return; }
     list.push(snap(r));
     write(); renderDock();
+    if (onAdd) { try { onAdd(r); } catch (e) { /* 埋点不阻塞对比 */ } }
     toast(`已加入对比（${list.length}/${MAX}）`);
   }
 

@@ -1,19 +1,19 @@
-/* order-check.js · 爱发电订单号校验（纯函数，可单测）
+/* order-check.js · 报告订单号校验（纯函数，可单测）
  *
- * 爱发电订单号（out_trade_no）为 27 位纯数字：前 14 位是下单时间
+ * 报告订单号（out_trade_no）为 27 位纯数字：前 14 位是下单时间
  * YYYYMMDDHHmmss，后 13 位为平台序号（官方 Webhook 文档示例
  * 202106232138371083454010626）。
  *
  * 本站为静态站、无后端，校验分两层：
  * 1) 前端格式校验（本文件）：长度、时间戳真实性、时间不超前——挡住随手编的号码。
- * 2) 人工抽查：订单号将与爱发电后台订单核对，未实际付款的订单号
+ * 2) 人工抽查：订单号将与订单后台记录核对，未实际付款的订单号
  *    生成的报告不予认可（一份订单对应一个手机号的一份报告）。
  *    抽查口径在购买页明示，属防白嫖的第二道闸。
  */
 
 const ORDER_RE = /^\d{27}$/;
 
-/* 时间戳下限：爱发电 2019 年上线，取 2019-01-01 为界 */
+/* 时间戳下限：订单通道 2019 年上线，取 2019-01-01 为界 */
 const MIN_TS = Date.UTC(2019, 0, 1);
 /* 允许的时钟偏差：用户设备时间可能快几分钟 */
 const FUTURE_SKEW_MS = 10 * 60 * 1000;
@@ -34,14 +34,14 @@ export function parseOrderTs(no) {
 
 export function validateOrderNo(raw, now = Date.now()) {
   const no = String(raw || '').replace(/[\s-]/g, '');
-  if (!no) return { ok: false, err: '请输入爱发电订单号' };
+  if (!no) return { ok: false, err: '请输入报告订单号' };
   if (!/^\d+$/.test(no)) return { ok: false, err: '订单号为纯数字，请核对后重试' };
   if (!ORDER_RE.test(no)) {
-    return { ok: false, err: `爱发电订单号为 27 位数字，当前 ${no.length} 位` };
+    return { ok: false, err: `报告订单号为 27 位数字，当前 ${no.length} 位` };
   }
   const ts = parseOrderTs(no);
-  if (ts === null) return { ok: false, err: '订单号时间段不成立，请从爱发电订单页复制完整订单号' };
-  if (ts < MIN_TS) return { ok: false, err: '订单号时间段不成立，请从爱发电订单页复制完整订单号' };
+  if (ts === null) return { ok: false, err: '订单号时间段不成立，请从订单页复制完整订单号' };
+  if (ts < MIN_TS) return { ok: false, err: '订单号时间段不成立，请从订单页复制完整订单号' };
   if (ts > now + FUTURE_SKEW_MS) return { ok: false, err: '订单号时间在未来，请核对后重试' };
   return { ok: true, no, ts };
 }

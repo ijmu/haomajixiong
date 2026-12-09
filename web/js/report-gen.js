@@ -1,13 +1,13 @@
 /* report-gen.js · 深度报告生成（付费解锁页）
  *
- * 流程：爱发电下单 → 本页输入订单号+手机号 → 订单格式校验 →
+ * 流程：报告订单下单 → 本页输入订单号+手机号 → 订单格式校验 →
  * 订单↔号码绑定（localStorage，一单一份）→ 本地引擎生成深度报告。
  * 报告内容与免费测算同一引擎同一分数，深度在逐项展开与对比结论。
  */
-import { analyze, validate, fmtFull, DIGITS_OF } from './engine.js?v=20261209u';
-import { CIGROUP } from './data.js?v=20261209u';
-import { PAY, channelOpen } from './pay-config.js?v=20261210b';
-import { validateOrderNo, bindCheck, BIND_KEY } from './order-check.js?v=20261210b';
+import { analyze, validate, fmtFull, DIGITS_OF } from './engine.js?v=20261210c';
+import { CIGROUP } from './data.js?v=20261210c';
+import { PAY, channelOpen } from './pay-config.js?v=20261210c';
+import { validateOrderNo, bindCheck, BIND_KEY } from './order-check.js?v=20261210c';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -143,9 +143,9 @@ function generate() {
 function initBuyTip() {
   const tip = $('buy-tip');
   if (channelOpen()) {
-    tip.innerHTML = `还没有订单号？<a href="${esc(PAY.orderUrl)}" target="_blank" rel="noopener">去爱发电购买深度报告 ¥${esc(PAY.price)}</a>，付款后回本页输入订单号即可生成。`;
+    tip.innerHTML = `还没有订单号？<a href="${esc(PAY.orderUrl)}" target="_blank" rel="noopener">去报告购买页购买深度报告 ¥${esc(PAY.price)}</a>，付款后回本页输入订单号即可生成。`;
   } else {
-    tip.textContent = '报告购买通道开通中；已通过其它方式获得订单号的用户可直接在上方生成。';
+    tip.textContent = '深度报告即将开通；已获得订单号的用户可直接在上方生成。';
   }
 }
 
