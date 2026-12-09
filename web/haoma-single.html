@@ -1835,16 +1835,17 @@ function drawCompareCard(list, verdict, clamp) {
   return cv;
 }
 
-/* 出图后的统一链路：系统分享(带文件) → 下载 → 弹层长按保存。
-   结果卡与对比卡共用，避免两条降级路径日后改不同步。 */
+/* 出图后的统一链路：系统分享(带文件) → 弹层在线查看（长按/右键保存）。
+   结果卡与对比卡共用，避免两条降级路径日后改不同步。
+   不做程序化文件下载（Safe Browsing 处置 2026-12-10）：图片只在页面内
+   展示，用户自行长按或右键保存，站点不触发任何下载。 */
 async function exportCanvasImage(cv, fname, title, text, io) {
   const { $, say } = io;
   /* 不用 cv.toBlob：其回调在部分 WebView 里可能永不触发（实测把整个流程挂死，
      toast 停在"正在生成…"不再前进）。toDataURL 是同步 API，先取数据 URL
-     再转 Blob，路径确定、无回调依赖。 */
+     再转 Blob 供系统分享，路径确定、无回调依赖。 */
   const durl = cv.toDataURL('image/png');
   const blob = dataURLtoBlob(durl);
-  const url = URL.createObjectURL(blob);
   const file = new File([blob], fname, { type: 'image/png' });
 
   /* navigator.share 要求「用户激活」。激活过期时它不按规范抛 NotAllowedError，
@@ -1863,13 +1864,7 @@ async function exportCanvasImage(cv, fname, title, text, io) {
       if (e && e.name === 'AbortError') { say('已取消分享'); return; }
     }
   }
-  try {
-    const a = document.createElement('a');
-    a.href = url; a.download = fname;
-    document.body.appendChild(a); a.click(); a.remove();
-    say('✓ 已生成图片，若未自动下载请改用长按保存');
-  } catch (e) { /* 继续走兜底 */ }
-  showImageModal($, url, '长按图片可保存到相册');
+  showImageModal($, durl, '长按图片可保存到相册（电脑端右键另存）');
   say('已生成分享图 · 长按图片保存');
 }
 globalThis.__share = { initShare, drawCompareCard, exportCanvasImage };
@@ -2912,7 +2907,7 @@ function renderHist(list) {
 }
 
 /* ---------- 启动 ---------- */
-/* 对比成图：复用 share.js 的绘制与出图链路（分享→下载→长按保存） */
+/* 对比成图：复用 share.js 的绘制与出图链路（分享→弹层在线查看长按保存） */
 async function shareCompareCard(list, verdict) {
   toast('正在生成对比图…');
   try {
@@ -2986,7 +2981,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
 <section class="card" id="hs-ver">
   <div class="card-h"><span class="ci">版</span><h2>版本与更新</h2></div>
   <div class="about">
-    <p>单文件版随在线版口径同步更新：数据表或引擎权重调整时，在线版与单文件版同批发布，版本号写在页面底部。旧版单文件仍可离线使用，但口径以最新版为准；若旧版与在线版结果不一致，请下载最新版单文件重新测算。单文件版不自动更新、不联网检查版本，更新靠手动替换文件。</p>
+    <p>单文件版随在线版口径同步更新：数据表或引擎权重调整时，在线版与单文件版同批发布，版本号写在页面底部。旧版单文件仍可离线使用，但口径以最新版为准；若旧版与在线版结果不一致，请打开在线版最新页面重新测算。本页不提供文件下载、不自动更新，口径以在线版为准。</p>
   </div>
 </section>
 </body>
