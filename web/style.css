@@ -579,3 +579,17 @@ a.btn-sub.btn-link{padding:11px 22px}
 .sl-nav{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:14px;
   padding-top:13px;border-top:1px solid var(--line);font-size:12.5px}
 .sl-nav a{color:var(--gold);text-decoration:none;white-space:nowrap}
+
+/* 内容长尾页（磁场/尾号/指南） */
+.tbl{width:100%;border-collapse:collapse;margin:4px 0 14px;font-size:13px}
+.tbl th,.tbl td{border:1px solid var(--line);padding:8px 10px;text-align:left;color:var(--dim)}
+.tbl th{color:var(--gold);font-weight:600;background:var(--card2)}
+.tbl td:first-child{white-space:nowrap;color:var(--txt)}
+.pair-list{margin:0 0 11px;padding-left:18px}
+.pair-list li{margin:0 0 7px;font-size:12.5px;color:var(--dim);line-height:1.8}
+.pair-list b{color:var(--gold);font-family:var(--ffm)}
+.ex-card{border:1px solid var(--line);border-radius:12px;background:var(--card2);padding:14px 16px;margin:0 0 12px}
+.ex-num{margin:0;font-family:var(--ffm);font-size:19px;font-weight:700;color:var(--txt);letter-spacing:.04em}
+.ex-meta{margin:6px 0 0;font-size:12.5px;color:var(--dim);line-height:1.7}
+.ex-note{margin:8px 0 0;font-size:12.5px;color:var(--gold2);line-height:1.7}
+.about ul{margin:0 0 11px;padding-left:18px}

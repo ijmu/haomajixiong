@@ -2,7 +2,11 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://laicai.us.ci/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>
   <url><loc>https://laicai.us.ci/shuli/</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://laicai.us.ci/cichang/</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://laicai.us.ci/tail/</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://laicai.us.ci/guide/</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://laicai.us.ci/report</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://laicai.us.ci/about</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>
   <url><loc>https://laicai.us.ci/shuli/1</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://laicai.us.ci/shuli/2</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://laicai.us.ci/shuli/3</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
@@ -83,6 +87,30 @@
   <url><loc>https://laicai.us.ci/shuli/78</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://laicai.us.ci/shuli/79</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://laicai.us.ci/shuli/80</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://laicai.us.ci/cichang/tianyi</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://laicai.us.ci/cichang/yannian</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://laicai.us.ci/cichang/shengqi</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://laicai.us.ci/cichang/fuwei</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://laicai.us.ci/cichang/jueming</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://laicai.us.ci/cichang/wugui</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://laicai.us.ci/cichang/liusha</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://laicai.us.ci/cichang/huohai</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://laicai.us.ci/tail/0</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://laicai.us.ci/tail/1</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://laicai.us.ci/tail/2</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://laicai.us.ci/tail/3</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://laicai.us.ci/tail/4</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://laicai.us.ci/tail/5</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://laicai.us.ci/tail/6</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://laicai.us.ci/tail/7</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://laicai.us.ci/tail/8</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://laicai.us.ci/tail/9</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://laicai.us.ci/guide/shouji-weihao-jixiong</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://laicai.us.ci/guide/baozi-shunzi-duizi</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://laicai.us.ci/guide/wuxing-buji</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://laicai.us.ci/guide/weishenme-buyiyang</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://laicai.us.ci/guide/huanhau-qian</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://laicai.us.ci/guide/shouji-hao-jixiong-zenme-suan</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://laicai.us.ci/privacy</loc><changefreq>monthly</changefreq><priority>0.3</priority></url>
   <url><loc>https://laicai.us.ci/contact</loc><changefreq>monthly</changefreq><priority>0.3</priority></url>
 </urlset>

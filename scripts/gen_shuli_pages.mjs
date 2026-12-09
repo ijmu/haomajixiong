@@ -10,6 +10,9 @@ import { fileURLToPath } from 'node:url';
 const WEB = join(dirname(fileURLToPath(import.meta.url)), '..', 'web');
 const SITE = 'https://laicai.us.ci';
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+/* Consent Mode v2 默认拒绝 + AdSense 加载器（与 pngtoolbox / gen_content_pages 同款口径） */
+const CONSENT = `<script>window.dataLayer=window.dataLayer||[];window.gtag=window.gtag||function(){window.dataLayer.push(arguments)};window.gtag("consent","default",{ad_storage:"denied",analytics_storage:"denied",ad_user_data:"denied",ad_personalization:"denied",functionality_storage:"granted",security_storage:"granted",wait_for_update:2000});window.gtag("set","ads_data_redaction",true);</script>`;
+const ADS = `<!-- Google Funding Choices CMP: paste the AdSense Privacy & messaging tag here once the GDPR message is published. Consent Mode v2 defaults above already deny ad/analytics storage until consent. -->\n<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5633189368787002" crossorigin="anonymous"></script>`;
 const tone = w => (w >= 0.8 ? 'good' : w <= 0.2 ? 'bad' : 'neu');
 const TONE_TXT = { good: '吉', neu: '中平', bad: '凶' };
 
@@ -49,6 +52,7 @@ function page(idx) {
   return `<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
+${CONSENT}
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b0a10">
@@ -63,7 +67,8 @@ function page(idx) {
 <meta property="og:description" content="${esc(desc)}">
 <meta property="og:image" content="${SITE}/og.png">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
-<link rel="stylesheet" href="/style.css?v=20261209u">
+<link rel="stylesheet" href="/style.css?v=20261210a">
+${ADS}
 <script type="application/ld+json">${JSON.stringify(ld)}</script>
 </head>
 <body>
@@ -111,7 +116,7 @@ function page(idx) {
 </main>
 <footer>
   <p>本站内容为传统民俗数理与数字能量学说法，属<b>文化娱乐参考</b>，不构成任何医学、投资、法律或人生决策建议。号码吉凶不改变现实因果，请勿据此消费或换号。</p>
-  <p class="cr"><a href="/">号码吉凶测算</a> · <a href="/shuli/">81 数理总表</a> · <a href="/privacy">隐私政策</a> · <a href="/contact">联系我们</a></p>
+  <p class="cr"><a href="/">号码吉凶测算</a> · <a href="/shuli/">81 数理总表</a> · <a href="/cichang/">八星磁场</a> · <a href="/tail/">尾号吉凶</a> · <a href="/guide/">选号指南</a> · <a href="/about">关于本站</a> · <a href="/privacy">隐私政策</a> · <a href="/contact">联系我们</a></p>
 </footer>
 </body>
 </html>
@@ -137,6 +142,7 @@ function indexPage() {
   return `<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
+${CONSENT}
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b0a10">
@@ -151,7 +157,8 @@ function indexPage() {
 <meta property="og:description" content="1-80数理吉凶分组全表，每数附断语与详解。">
 <meta property="og:image" content="${SITE}/og.png">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
-<link rel="stylesheet" href="/style.css?v=20261209u">
+<link rel="stylesheet" href="/style.css?v=20261210a">
+${ADS}
 <script type="application/ld+json">${JSON.stringify(ld)}</script>
 </head>
 <body>
@@ -172,7 +179,7 @@ function indexPage() {
 </main>
 <footer>
   <p>本站内容为传统民俗数理说法，属<b>文化娱乐参考</b>，不构成任何决策建议。</p>
-  <p class="cr"><a href="/">号码吉凶测算</a> · <a href="/report">深度报告</a> · <a href="/privacy">隐私政策</a> · <a href="/contact">联系我们</a></p>
+  <p class="cr"><a href="/">号码吉凶测算</a> · <a href="/cichang/">八星磁场</a> · <a href="/tail/">尾号吉凶</a> · <a href="/guide/">选号指南</a> · <a href="/report">深度报告</a> · <a href="/about">关于本站</a> · <a href="/privacy">隐私政策</a> · <a href="/contact">联系我们</a></p>
 </footer>
 </body>
 </html>
@@ -183,16 +190,5 @@ mkdirSync(join(WEB, 'shuli'), { recursive: true });
 for (let i = 1; i <= 80; i++) writeFileSync(join(WEB, 'shuli', `${i}.html`), page(i));
 writeFileSync(join(WEB, 'shuli', 'index.html'), indexPage());
 
-const urls = [
-  [`${SITE}/`, 'weekly', '1.0'],
-  [`${SITE}/shuli/`, 'monthly', '0.8'],
-  [`${SITE}/report`, 'monthly', '0.6'],
-  ...Array.from({ length: 80 }, (_, k) => [`${SITE}/shuli/${k + 1}`, 'monthly', '0.7']),
-  [`${SITE}/privacy`, 'monthly', '0.3'],
-  [`${SITE}/contact`, 'monthly', '0.3']
-];
-const sm = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
-  urls.map(([u, f, p]) => `  <url><loc>${u}</loc><changefreq>${f}</changefreq><priority>${p}</priority></url>`).join('\n') +
-  `\n</urlset>\n`;
-writeFileSync(join(WEB, 'sitemap.xml'), sm);
-console.log(`generated 80 shuli pages + index + sitemap (${urls.length} urls)`);
+/* sitemap 单源在 gen_content_pages.mjs（覆盖全站），此处不再写，避免双源漂移 */
+console.log('generated 80 shuli pages + index (sitemap: run gen_content_pages.mjs)');
