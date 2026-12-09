@@ -516,3 +516,66 @@ details.faq[open] summary::before{transform:rotate(90deg)}
 /* 浏览器里 env=0，观感不变；从主屏 standalone 打开时补出刘海/灵动岛的高度 */
 main{padding-top:env(safe-area-inset-top)}
 footer{padding-bottom:calc(28px + env(safe-area-inset-bottom))}
+
+/* ---------- 2026-12-09 UI 优化：大字极简（recent.design 标杆） ---------- */
+.hero{padding:44px 16px 26px}
+.hero .mark{font-size:30px}
+.hero-h{margin:14px 0 0;font-family:var(--ffs);font-weight:700;color:var(--gold2);
+  font-size:clamp(38px,11vw,54px);line-height:1.22;letter-spacing:.06em;
+  text-shadow:0 2px 26px rgba(217,184,119,.3)}
+.hero-sub{margin:14px 0 0;font-size:14.5px;color:var(--txt);line-height:1.75;letter-spacing:.05em}
+.hero-trust{margin:16px 0 0;display:flex;gap:7px;justify-content:center;flex-wrap:wrap}
+.hero-trust span{font-size:11.5px;padding:4px 12px;border-radius:99px;white-space:nowrap;
+  border:1px solid rgba(217,184,119,.35);color:var(--gold);background:rgba(217,184,119,.06);letter-spacing:.05em}
+.top-sub{padding:22px 16px 6px}
+.crumb{margin:0;font-size:12.5px;color:var(--dim2);letter-spacing:.06em}
+.crumb a{color:var(--gold);text-decoration:none}
+
+/* 结果：结论先行大字 */
+.verdict-card{text-align:center;padding:26px 16px 22px}
+.verdict-big{margin:0;font-family:var(--ffs);font-weight:700;line-height:1.1;
+  font-size:clamp(52px,16vw,76px);letter-spacing:.08em}
+.verdict-big.good{color:var(--good);text-shadow:0 0 34px rgba(99,211,146,.35)}
+.verdict-big.neu{color:var(--gold2);text-shadow:0 0 34px rgba(217,184,119,.35)}
+.verdict-big.bad{color:var(--bad);text-shadow:0 0 34px rgba(234,111,98,.35)}
+.verdict-sub{margin:10px 0 0;font-size:12.5px;color:var(--dim);letter-spacing:.14em}
+.verdict-lead{margin:12px auto 0;max-width:480px;font-size:14.5px;color:var(--txt);line-height:1.75}
+.sl-more{margin:10px 0 0;font-size:12.5px}
+.sl-more a{color:var(--gold);text-decoration:none;border-bottom:1px solid rgba(217,184,119,.4);padding-bottom:1px}
+
+/* 付费报告入口 */
+.report-cta{text-align:center;border-color:rgba(217,184,119,.4);
+  background:linear-gradient(180deg,rgba(217,184,119,.09),var(--bg2))}
+.report-price{margin:0;font-family:var(--ffm);font-size:30px;font-weight:700;color:var(--gold2);letter-spacing:.02em}
+.report-price span{font-family:var(--ffs);font-size:15px;font-weight:600;color:var(--gold);letter-spacing:.12em}
+.report-price.big{font-size:52px}
+.report-sub{margin:8px 0 0;font-size:12.5px;color:var(--dim);line-height:1.7}
+.report-txt{margin:10px auto 14px;max-width:460px;font-size:13px;color:var(--dim);line-height:1.8}
+.report-hero{text-align:center;padding:28px 16px 24px}
+.btn-link{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+a.btn-main.btn-link{margin-top:16px}
+a.btn-sub.btn-link{padding:11px 22px}
+
+/* 81 数理长尾页 */
+.sl-hero{text-align:center;padding:30px 16px 26px}
+.sl-big{font-family:var(--ffm);font-size:clamp(64px,20vw,96px);font-weight:700;line-height:1}
+.sl-big.good{color:var(--good);text-shadow:0 0 36px rgba(99,211,146,.3)}
+.sl-big.neu{color:var(--gold2);text-shadow:0 0 36px rgba(217,184,119,.3)}
+.sl-big.bad{color:var(--bad);text-shadow:0 0 36px rgba(234,111,98,.3)}
+.sl-hero-lv{margin:8px 0 0;font-size:13px;letter-spacing:.3em}
+.sl-hero-lv.good{color:var(--good)} .sl-hero-lv.neu{color:var(--gold)} .sl-hero-lv.bad{color:var(--bad)}
+.sl-hero-name{margin:12px 0 0;font-family:var(--ffs);font-size:clamp(22px,6vw,28px);font-weight:700;letter-spacing:.08em;color:var(--txt)}
+.sl-hero-s{margin:12px auto 0;max-width:440px;font-size:15px;color:var(--gold2);line-height:1.8}
+.sl-hero-note{margin:12px 0 0;font-size:11px;color:var(--dim2);letter-spacing:.1em}
+.sl-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+@media (min-width:560px){.sl-grid{grid-template-columns:repeat(5,1fr)}}
+.sl-cell{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 2px 9px;
+  border-radius:10px;border:1px solid var(--line);background:var(--card2);text-decoration:none}
+.sl-cell b{font-family:var(--ffm);font-size:19px;font-weight:700;color:var(--gold2);line-height:1.15}
+.sl-cell span{font-size:11px;color:var(--dim);letter-spacing:.04em;white-space:nowrap}
+.sl-cell.good{border-color:rgba(99,211,146,.35)} .sl-cell.good b{color:var(--good)}
+.sl-cell.bad{border-color:rgba(234,111,98,.35)} .sl-cell.bad b{color:var(--bad)}
+.sl-cell:active{border-color:var(--gold)}
+.sl-nav{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:14px;
+  padding-top:13px;border-top:1px solid var(--line);font-size:12.5px}
+.sl-nav a{color:var(--gold);text-decoration:none;white-space:nowrap}
