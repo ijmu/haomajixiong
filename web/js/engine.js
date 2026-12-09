@@ -1,6 +1,6 @@
 /* engine.js · 测算内核（纯函数，零 DOM，可单测 / 可在 Worker 里跑） */
 import { SHULI, CIGROUP, CIPAIR, CIZERO, FIVE, CARRIER, TAIL, NUM,
-         fmtNum, numLevel, LEVEL_W, carrierOf } from './data.js?v=20261209u';
+         fmtNum, numLevel, LEVEL_W, carrierOf } from './data.js?v=20261210c';
 
 /* ---------- 工具 ---------- */
 const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
@@ -11,6 +11,7 @@ const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
 function stripCC(digits) {
   if (digits.length > 11) {
     if (digits.startsWith('0086')) return digits.slice(4);
+    if (digits.startsWith('086')) return digits.slice(3);
     if (digits.startsWith('86')) return digits.slice(2);
   }
   return digits;
@@ -597,4 +598,141 @@ export function analyze(raw) {
     advice: advice(dims, mg, fe, sl),
     ts: Date.now(),
   };
+}
+
+/* ---------- ⑧ 口径对照（P0-2）：同一号码三种通行口径并列 ----------
+   本站四轴（主口径，analyze 总分）/ 全号求和 81 数理（11 位数字求和 ÷80 取余）
+   / 后四位单数理（只看后四位灵数分，不合参其他轴）。
+   三口径同源：数理名与数理分都取自 SHULI 同一映射（30 + w×70），
+   差异只在「取哪几位算灵数」与「是否合参磁场/形态/五行」。 */
+export function caliberCompare(raw) {
+  const r = analyze(raw);
+  if (!r.ok) return r;
+  const num = r.num;
+  const sum = [...num].reduce((s, d) => s + (+d), 0);
+  const fullIdx = sum % 80 === 0 ? 80 : sum % 80;
+  const full = { sum, idx: fullIdx, ...SHULI[fullIdx], point: 30 + SHULI[fullIdx].w * 70 };
+  const tail = { last4: r.shuli.last4, idx: r.shuli.idx, n: r.shuli.n, s: r.shuli.s, w: r.shuli.w, point: r.shuli.point };
+  return {
+    ok: true, num,
+    site: { total: r.total, grade: r.grade.grade, qian: r.grade.qian, luck: r.grade.luck },
+    full,
+    tail,
+    diff: `三口径差在取数与合参：本站四轴把磁场、形态、五行一并计入；全号求和让号段 3 位也参与灵数（本号全号和 ${sum}）；后四位单数理只看尾四位灵数 ${tail.idx}，不看磁场落点。分数只在同一口径内可比，选号时固定一种口径比相对差异即可。`,
+  };
+}
+
+/* ---------- ⑨ 内容页预填深链（P0-6）：参数白名单 → 示例号 ----------
+   白名单：shuli=1..80 整数 / cichang=八星 slug / tail=0..9 单字 /
+   guide=已知指南 slug / n=合法 11 位号码。任一非法即返回 null（回落普通首页）。
+   src 仅接受 [a-z0-9-]{1,40}，供 GA 来源参数使用，不参与号码构造。 */
+export const CICHANG_SLUG = { tianyi: 'tiany', yannian: 'yinian', shengqi: 'shengqi', fuwei: 'fuwei', jueming: 'jueming', wugui: 'wugui', liusha: 'liusha', huohai: 'huohai' };
+export const GUIDE_EXAMPLE = {
+  'shouji-weihao-jixiong': '13866866868',
+  'baozi-shunzi-duizi': '13866668888',
+  'shouji-xuanhao-zhinan': '13919736868',
+  'shouji-hao-jixiong-zenme-suan': '13866863131',
+  'weishenme-buyiyang': '13866863131',
+  'wuge-pouxiang-yuanli': '13800138011',
+  'wuxing-buji': '13866863131',
+  'chepai-hao-jixiong': '13866866868',
+  'huanhau-qian': '13800138000',
+};
+
+export function exampleForShuli(idx) {
+  if (!Number.isInteger(idx) || idx < 1 || idx > 80) return null;
+  const last4 = idx === 80 ? 8000 : 8000 + idx; /* 8000 % 80 = 0，故 (8000+idx) % 80 = idx */
+  return '1380013' + String(last4).padStart(4, '0');
+}
+
+export function exampleForCichang(slug) {
+  const g = CICHANG_SLUG[slug];
+  if (!g) return null;
+  const pair = (CIGROUP[g] && CIGROUP[g].t && CIGROUP[g].t[0]) || null;
+  if (!pair) return null;
+  return '138136819' + pair; /* 138 + 13/68/19 三组 + 目标星收尾 */
+}
+
+export function exampleForTail(d) {
+  if (!/^[0-9]$/.test(String(d))) return null;
+  return '1386686686' + String(d);
+}
+
+export function parseDeepLink(search) {
+  let q;
+  try { q = new URLSearchParams(String(search || '')); } catch (e) { return null; }
+  const srcRaw = q.get('src') || '';
+  const src = /^[a-z0-9-]{1,40}$/.test(srcRaw) ? srcRaw : '';
+  const n = q.get('n');
+  if (n) {
+    const v = validate(n);
+    return v.ok ? { num: v.num, kind: 'n', src: src || 'deep-n' } : null;
+  }
+  const shuli = q.get('shuli');
+  if (shuli !== null) {
+    if (!/^\d{1,2}$/.test(shuli)) return null;
+    const num = exampleForShuli(parseInt(shuli, 10));
+    return num ? { num, kind: 'shuli', src: src || `shuli-${shuli}` } : null;
+  }
+  const cichang = q.get('cichang');
+  if (cichang !== null) {
+    const num = exampleForCichang(cichang);
+    return num ? { num, kind: 'cichang', src: src || `cichang-${cichang}` } : null;
+  }
+  const tail = q.get('tail');
+  if (tail !== null) {
+    const num = exampleForTail(tail);
+    return num ? { num, kind: 'tail', src: src || `tail-${tail}` } : null;
+  }
+  const guide = q.get('guide');
+  if (guide !== null) {
+    const num = GUIDE_EXAMPLE[guide];
+    return num ? { num, kind: 'guide', src: src || `guide-${guide}` } : null;
+  }
+  return src ? { num: null, kind: 'src', src } : null;
+}
+
+/* ---------- ⑩ 免费深度预览目录（P0-5）：由测算结果生成个性化章节 ----------
+   首节（弱项）免费展开全文；其余节只给标题与首句，完整解读随深度报告开通。
+   章节内容全部取自 analyze() 输出字段，不新增断语。 */
+export function reportPreview(r) {
+  if (!r || !r.ok) return null;
+  const sorted = [...r.dims].sort((a, b) => a.v - b.v);
+  const weak = sorted[0];
+  const weakAdvice = r.advice.find(a => a.t.includes(weak.n)) || r.advice[0] || null;
+  const firstSentence = t => {
+    const s = String(t || '');
+    const i = s.indexOf('。');
+    return i >= 0 ? s.slice(0, i + 1) : s;
+  };
+  const dom = r.magnet.groups.reduce((best, g) =>
+    (Math.abs(g.eff * g.weight) > Math.abs(best.eff * best.weight) ? g : best), r.magnet.groups[0]);
+  const domGrp = CIGROUP[dom.info.g] || CIZERO;
+  const fe = r.five;
+  const fiveBody = fe.missing.length
+    ? `全号五行缺 ${fe.missing.join('、')}：${fe.missing.map(m => `${m} 对应数字 ${Object.keys(FIVE).filter(d => FIVE[d].e === m).join('、')}`).join('；')}。传统补强是在车牌、门牌、常用账号尾数中补入对应数字；缺不等于凶，只表示该项能量需外部补足。`
+    : `全号五行俱全，最旺为 ${fe.dominant}（${fe.cnt[fe.dominant]} 位）、最弱为 ${fe.weakest}（${fe.cnt[fe.weakest]} 位），均衡度 ${Math.round(fe.evenness)}。五行不缺时，补强重点转到流通度：相邻数字相生多则气脉顺畅，相克多则推进易反复。`;
+  const sections = [
+    {
+      id: 'weak', free: true,
+      title: `你的弱项：${weak.n} ${Math.round(weak.v)} 分`,
+      body: `${weak.d}${weakAdvice ? ` 化解要点：${weakAdvice.d}` : ''}`,
+    },
+    {
+      id: 'magnet', free: false,
+      title: `主导磁场：${dom.pair} · ${dom.info.n || domGrp.n}`,
+      body: `${domGrp.d} 本组位于${['起盘位', '第二组', '第三组', '收尾定盘位'][dom.pos] || '盘中'}，权重 ${dom.weight}，是全盘影响最大的一组。逐组拆解（四组强度档位、含 5 强化与含 0 空亡修正、收尾落点）随深度报告展开。`,
+    },
+    {
+      id: 'five', free: false,
+      title: fe.missing.length ? `五行缺口：缺 ${fe.missing.join('、')}` : `五行结构：${fe.dominant} 最旺`,
+      body: fiveBody,
+    },
+    {
+      id: 'compare', free: false,
+      title: '候选号码对比结论',
+      body: `本站口径下，本号综合 ${Math.round(r.total)} 分（${r.grade.grade} 级 · ${r.grade.qian}），81 数理 ${r.shuli.idx}「${r.shuli.n}」。把纠结的候选号逐个测算后，相对排序与取舍理由会在深度报告中同盘给出；选号看相对差异，不看绝对分数。`,
+    },
+  ];
+  return sections.map(s => ({ ...s, first: firstSentence(s.body) }));
 }

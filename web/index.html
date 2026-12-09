@@ -31,7 +31,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>☯︎</text></svg>">
-<link rel="stylesheet" href="style.css?v=20261210a">
+<link rel="stylesheet" href="style.css?v=20261210c">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"号码玄机 · 手机号码吉凶测算","url":"https://laicai.us.ci/","applicationCategory":"EntertainmentApplication","operatingSystem":"Web","inLanguage":"zh-CN","offers":{"@type":"Offer","price":"0","priceCurrency":"CNY"},"description":"81数理、八星数字磁场、河图五行、号码形态四轴合参测算手机号码吉凶，本地计算不上传。"},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"手机号码吉凶怎么算？","acceptedAnswer":{"@type":"Answer","text":"本站四轴合参：81数理取后四位除以80余数查表；八星磁场将后8位两两分组判吉凶星；河图五行统计数字五行分布；号码形态看豹子顺子对子与尾号。四轴加权得出综合评分。"}},{"@type":"Question","name":"测算时我的号码会被上传吗？","acceptedAnswer":{"@type":"Answer","text":"不会。本站为纯前端静态页，全部计算在你的浏览器本地完成，号码不发送、不上传，测算记录只存在你自己设备的浏览器里。"}},{"@type":"Question","name":"为什么我的分数和别家测的不一样？","acceptedAnswer":{"@type":"Answer","text":"体系与口径不同：本站为磁场34%、数理26%、形态22%、五行18%四轴合参，分数只在本站内部纵向可比，适合比较候选号码的相对差异。民俗体系本无标准答案。"}}]}]}</script>
 <!-- Google Funding Choices CMP: paste the AdSense Privacy & messaging tag here once the GDPR message is published. Consent Mode v2 defaults above already deny ad/analytics storage until consent. -->
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5633189368787002" crossorigin="anonymous"></script>
@@ -49,7 +49,7 @@
 
 <header class="top hero">
   <div class="mark">☯︎</div>
-  <h1 class="hero-h">你的号码，<br>吉还是凶？</h1>
+  <h1 class="hero-h">手机号码吉凶测算<br>你的号码，吉还是凶？</h1>
   <p class="hero-sub">81 数理 × 八星磁场 × 河图五行 × 号码形态<br>四轴合参，一键出盘</p>
   <p class="hero-trust"><span>免费测算</span><span>本地计算 · 不上传</span><span>无需注册</span></p>
 </header>
@@ -62,7 +62,14 @@
     <div class="slots" id="slots" aria-hidden="true"></div>
 
     <input id="phone" class="phone-in" type="tel" inputmode="numeric" autocomplete="tel"
-           maxlength="13" placeholder="如 138 0013 8000" aria-label="手机号码">
+           maxlength="24" placeholder="如 138 0013 8000，可直接粘贴 +86 号码" aria-label="手机号码">
+
+    <div class="sample-row" aria-label="样例号码">
+      <span class="sample-lb">样例</span>
+      <button class="chip sample-chip" data-sample="13800138888" type="button">尾号 8888</button>
+      <button class="chip sample-chip" data-sample="15012345678" type="button">顺子尾 5678</button>
+      <button class="chip sample-chip" data-sample="13800138000" type="button">普通号</button>
+    </div>
 
     <div class="meta-row">
       <span id="carrier-chip" class="chip ghost">号段待识别</span>
@@ -78,7 +85,47 @@
       <button class="btn-sub" id="clear">清空重填</button>
     </div>
 
-    <p class="tip">号码只在本机浏览器内计算，不发送、不上传；测算记录只存你的设备，可随时清空。</p>
+    <p class="tip">号码只在本机浏览器内计算，不发送、不上传；测算记录只存你的设备，可随时清空。粘贴带空格、横线或 +86 的号码会自动清洗，输满 11 位自动测算。</p>
+  </section>
+
+  <section class="card" id="card-compare-front">
+    <div class="card-h"><span class="ci">比</span><h2>选号对比</h2>
+      <span class="hint">候选号并排比相对差异</span></div>
+    <p class="lead">正在几个候选号里挑？先看 3 个示例候选号的排名，再把你的候选号放进来比。</p>
+    <!--COMPARE:START-->
+    <div class="cmp-front-scroll"><table class="cmp-front-table">
+      <thead><tr><th>排名</th><th>示例候选号</th><th>综合</th><th>81 数理</th><th>最强 / 最弱维</th><th>操作</th></tr></thead>
+      <tbody>
+<tr data-num="13866863131" data-total="81">
+      <td class="cmp-rank">1</td>
+      <td class="cmp-num">138 6686 3131</td>
+      <td class="cmp-score">81 分 · S 级</td>
+      <td>11「旱苗逢雨」</td>
+      <td>财运 97 / 事业 79</td>
+      <td class="cmp-acts"><button class="btn-mini" data-cmp-use="13866863131" type="button">测这个</button><button class="btn-mini ghost" data-cmp-add="13866863131" type="button">加入对比</button></td>
+    </tr>
+<tr data-num="15012345678" data-total="73">
+      <td class="cmp-rank">2</td>
+      <td class="cmp-num">150 1234 5678</td>
+      <td class="cmp-score">73 分 · B 级</td>
+      <td>78「晚苦之数」</td>
+      <td>事业 92 / 财运 52</td>
+      <td class="cmp-acts"><button class="btn-mini" data-cmp-use="15012345678" type="button">测这个</button><button class="btn-mini ghost" data-cmp-add="15012345678" type="button">加入对比</button></td>
+    </tr>
+<tr data-num="13800138000" data-total="55">
+      <td class="cmp-rank">3</td>
+      <td class="cmp-num">138 0013 8000</td>
+      <td class="cmp-score">55 分 · D 级</td>
+      <td>80「遁世之数」</td>
+      <td>健康 83 / 人际 49</td>
+      <td class="cmp-acts"><button class="btn-mini" data-cmp-use="13800138000" type="button">测这个</button><button class="btn-mini ghost" data-cmp-add="13800138000" type="button">加入对比</button></td>
+    </tr>
+      </tbody>
+    </table></div>
+    <p class="tip">上表为 3 个示例候选号的本站口径排名（引擎实算）。选号时把你的候选号逐个测算后加入对比，即可并排看相对差异。</p>
+  <!--COMPARE:END-->
+    <button class="btn-main" id="compare-cta" type="button"><span>把我的候选号放进来比</span></button>
+    <p class="tip">测算后点「加入对比」，最多并排对比 4 个号码。</p>
   </section>
 
   <section class="cast" id="cast" hidden>
@@ -86,7 +133,48 @@
     <p class="cast-step" id="castStep">排数理…</p>
   </section>
 
-  <div id="result"></div>
+  <div id="result"><!--EXAMPLE:START-->
+  <section class="card example-banner" data-example-num="13866863131" data-example-total="81">
+    <p class="example-tag">示例盘</p>
+    <p class="example-txt">这是示例盘（示例号 138 6686 3131）→ <button class="link-btn example-cta" id="example-cta" type="button">换成我的号码测</button></p>
+    <p class="tip">下方为示例号的完整测算结果，输入你的号码后将替换为你的结果。</p>
+  </section>
+  <section class="card verdict-card">
+    <p class="verdict-big good">大吉</p>
+    <p class="verdict-sub">S 级 · 上上签 · 综合 81 分</p>
+    <p class="verdict-lead">号码格局完整，吉星压尾、五行不缺，属可遇不可求的一等号。</p>
+  </section>
+  <div class="ad-slot" data-ad-pos="result-verdict" aria-hidden="true"></div>
+  <section class="card">
+    <div class="sum"><div class="ring good"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="rbg" cx="60" cy="60" r="52"/><circle class="rfg" cx="60" cy="60" r="52" stroke-dasharray="326.7" stroke-dashoffset="60.8" style="transform:rotate(-90deg);transform-origin:60px 60px"/></svg><div class="rv">81<small>综合</small></div></div>
+      <div class="sum-r">
+        <div class="badges"><span class="badge good">S · 上上签</span><span class="badge">数理大吉</span><span class="badge">中国移动</span></div>
+        <p class="phone-big">138 6686 3131</p>
+        <p class="verdict">号码格局完整，吉星压尾、五行不缺，属可遇不可求的一等号。</p>
+        <p class="verdict sub2">守成即可，不必折腾；这类号码本身已有市场溢价，转手前请评估价值。</p>
+      </div>
+    </div>
+    <div class="axes"><div class="ax"><div class="ax-h"><span>数字磁场</span><b>97</b><i>权重 34%</i></div><div class="bar"><i style="width:96.6%"></i></div></div><div class="ax"><div class="ax-h"><span>81 数理</span><b>100</b><i>权重 26%</i></div><div class="bar"><i style="width:100.0%"></i></div></div><div class="ax"><div class="ax-h"><span>号码形态</span><b>76</b><i>权重 22%</i></div><div class="bar"><i style="width:76.4%"></i></div></div><div class="ax"><div class="ax-h"><span>河图五行</span><b>32</b><i>权重 18%</i></div><div class="bar"><i style="width:31.7%"></i></div></div></div>
+  </section>
+  <section class="card">
+    <div class="card-h"><span class="ci">貳</span><h2>五维画像（示例）</h2><span class="hint">财 / 事 / 情 / 健 / 人</span></div>
+    <div class="dim"><div class="dim-h"><span class="dn">财运</span><span class="dv good">97</span></div><div class="bar"><i class="good" style="width:97.0%"></i></div></div><div class="dim"><div class="dim-h"><span class="dn">事业</span><span class="dv good">79</span></div><div class="bar"><i class="good" style="width:78.9%"></i></div></div><div class="dim"><div class="dim-h"><span class="dn">感情</span><span class="dv good">90</span></div><div class="bar"><i class="good" style="width:89.8%"></i></div></div><div class="dim"><div class="dim-h"><span class="dn">健康</span><span class="dv good">94</span></div><div class="bar"><i class="good" style="width:94.1%"></i></div></div><div class="dim"><div class="dim-h"><span class="dn">人际</span><span class="dv good">79</span></div><div class="bar"><i class="good" style="width:79.0%"></i></div></div>
+  </section>
+  <section class="card">
+    <div class="card-h"><span class="ci">叁</span><h2>81 数理灵数（示例）</h2><span class="hint">后 3131 ÷ 80</span></div>
+    <div class="shuli"><div class="sl-n good">11</div><div class="sl-r">
+      <p class="sl-name">旱苗逢雨<span class="lv good">大吉</span></p>
+      <p class="sl-s">万物更新，调顺发达，稳健着实</p>
+      <p class="sl-calc">算法：后四位 <b>3131</b> ÷ 80，余数 <b>11</b> → 查 81 数理表得「旱苗逢雨」，数理分 <b>100</b> / 100。</p>
+    </div></div>
+  </section>
+  <section class="card">
+    <div class="card-h"><span class="ci">肆</span><h2>八星数字磁场（示例）</h2><span class="hint">磁场分 97</span></div>
+    <p class="lead">去号段「138」后取 8 位两两分组，得 4 组磁场：66 伏位、86 天医、31 天医、31 天医。越靠尾权重越大（1 / 1.2 / 1.5 / 2）。</p>
+    <div class="pairs"><div class="pc good"><span class="pc-p">66</span><span class="pc-n">伏位</span><span class="pc-w">权重 1</span></div><div class="pc good"><span class="pc-p">86</span><span class="pc-n">天医</span><span class="pc-w">权重 1.2</span></div><div class="pc good"><span class="pc-p">31</span><span class="pc-n">天医</span><span class="pc-w">权重 1.5</span></div><div class="pc good"><span class="pc-p">31</span><span class="pc-n">天医</span><span class="pc-w">权重 2</span></div></div>
+    <p class="tip">示例盘到此为完整结论形态；测你的号码后还会展开五行、形态、化解建议与免费深度预览。</p>
+  </section>
+  <!--EXAMPLE:END--></div>
 
   <section class="card" id="card-history" hidden>
     <div class="card-h"><span class="ci">录</span><h2>本机测算记录</h2>
@@ -156,14 +244,14 @@
   </section>
 
   <section class="card report-cta">
-    <p class="report-price">¥9.9 <span>深度报告</span></p>
-    <p class="report-txt">测完想看透？深度报告逐项拆解五维画像、八星磁场与五行补强，并给出候选号码对比结论。民俗参考，不保证任何结果。</p>
+    <p class="report-price">免费 <span>深度预览</span></p>
+    <p class="report-txt">测算后即生成你的专属预览目录：弱项一节免费展开全文，主导磁场与五行缺口先看标题与首句。深度报告即将开通，开通通知见本站公告。民俗参考，不保证任何结果。</p>
     <a class="btn-sub btn-link" href="/report">查看报告说明</a>
   </section>
 
 </main>
 
-<details class="card faq">
+<details class="card faq" id="faq-caliber">
       <summary>为什么我的分数和别家测的不一样？</summary>
       <div class="faq-b">
         <p><b>体系不同。</b>市面号码测评大体三类：只看尾号 81 数理（五格剖象）、只看八星磁场（数字能量学）、或在两者之上再加五行 / 生肖 / 八字。本站为四轴合参——磁场 34% ＋ 数理 26% ＋ 形态 22% ＋ 五行 18%，并按通行规则对 5（强化）与 0（空亡）做修正。</p>
@@ -189,6 +277,6 @@ setTimeout(function () {
   document.getElementById('go').disabled = false;
 }, 6000);
 </script>
-<script type="module" src="js/app.js?v=20261209u"></script>
+<script type="module" src="js/app.js?v=20261210c"></script>
 </body>
 </html>

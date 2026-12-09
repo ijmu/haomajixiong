@@ -12,7 +12,7 @@ function patch(file, { ads = true, extra } = {}) {
   let h = readFileSync(p, 'utf8');
   if (!h.includes('gtag("consent"')) h = h.replace('<head>', `<head>\n${CONSENT}`);
   if (ads && !h.includes('adsbygoogle.js')) h = h.replace('</head>', `${ADS}\n</head>`);
-  h = h.replace(/style\.css\?v=[0-9a-z]+/g, 'style.css?v=20261210a');
+  h = h.replace(/style\.css\?v=[0-9a-z]+/g, 'style.css?v=20261210c');
   /* 免责声明内链（幂等）：隐私政策链接后补 /disclaimer */
   if (h.includes('href="/privacy"') && !h.includes('href="/disclaimer"')) {
     h = h.replace('<a href="/privacy">隐私政策</a>', '<a href="/privacy">隐私政策</a> · <a href="/disclaimer">免责声明</a>');

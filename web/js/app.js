@@ -1,15 +1,45 @@
 /* app.js · 界面层（DOM + SVG，零 canvas） */
 import { analyze, validate, normalizeInput, recommend, fmtFull,
-         sanitizePlans, sanitizeRec } from './engine.js?v=20261209u';
+         sanitizePlans, sanitizeRec, caliberCompare, parseDeepLink, reportPreview } from './engine.js?v=20261210c';
 import { CIGROUP, CIZERO, FIVE, NUM, TAIL, WUXING_ORDER, WUXING_TEXT, LEVEL_W, numLevel, carrierOf }
-  from './data.js?v=20261209u';
-import { initShare, drawCompareCard, exportCanvasImage } from './share.js?v=20261209u';
-import { initCompare } from './compare.js?v=20261209u';
+  from './data.js?v=20261210c';
+import { initShare, drawCompareCard, exportCanvasImage } from './share.js?v=20261210c';
+import { initCompare } from './compare.js?v=20261210c';
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c =>
   ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
+
+/* ---------- GA 事件（P0 埋点）：只发行为与档位，绝不发号码明文 ----------
+   事件：input_start / cast_done / compare_add / share_click / report_preview_view，
+   均带 src（来源页参数：深链 src 优先，其次 referrer 路径归类）。
+   口径定义见 docs/analytics-baseline-20261210.md。 */
+const DEEP = parseDeepLink(location.search);
+const SRC = (DEEP && DEEP.src) || (() => {
+  try {
+    const p = new URL(document.referrer).pathname;
+    if (p.startsWith('/shuli')) return 'shuli';
+    if (p.startsWith('/cichang')) return 'cichang';
+    if (p.startsWith('/tail')) return 'tail';
+    if (p.startsWith('/guide')) return 'guide';
+    if (p.startsWith('/report')) return 'report';
+  } catch (e) { /* 无 referrer */ }
+  return 'direct';
+})();
+function track(event, params) {
+  try {
+    if (typeof window.gtag === 'function') {
+      window.gtag('event', event, Object.assign({ src: SRC, page_path: location.pathname }, params || {}));
+    }
+  } catch (e) { /* 埋点失败不影响测算 */ }
+}
+let _inputStarted = false;
+function markInputStart() {
+  if (_inputStarted) return;
+  _inputStarted = true;
+  track('input_start', {});
+}
 
 /* ---------- 背景罗盘刻度 ---------- */
 (function ticks() {
@@ -62,11 +92,31 @@ function validateCarrier(p) {
   return c && c.indexOf('未知') < 0 ? c : null;
 }
 
+/* 输满 11 位延迟 600ms 自动测算（P0-4）：保留按钮手动触发；
+   延迟窗口内继续输入/清空会取消待触发的自动测算，防误触与重复起盘。 */
+let _autoT = null;
+let _lastAutoNum = '';
+function scheduleAutoCast() {
+  clearTimeout(_autoT);
+  if (CUR.length !== 11 || BUSY) return;
+  const v = validate(CUR);
+  if (!v.ok) return;
+  _autoT = setTimeout(() => {
+    if (BUSY || CUR !== v.num || _lastAutoNum === v.num) return;
+    _lastAutoNum = v.num;
+    hideErr();
+    runCast(v.num);
+  }, 600);
+}
+
 phone.addEventListener('input', () => {
-  /* 走 engine 的 normalizeInput：先剥国际区号（+86/0086/86）再截 11 位，
-     否则粘贴带区号的号码会被截成错的号码 */
+  markInputStart();
+  /* 走 engine 的 normalizeInput：先剥国际区号（+86/0086/086/86）再截 11 位，
+     否则粘贴带区号的号码会被截成错的号码；空格/横线/括号一并清洗 */
   const d = normalizeInput(phone.value);
   CUR = d; phone.value = fmtInput(d); paint(); hideErr();
+  if (d.length < 11) _lastAutoNum = '';
+  scheduleAutoCast();
 });
 phone.addEventListener('focus', () => { if (!CUR) phone.placeholder = ''; });
 function fmtInput(d) {
@@ -96,7 +146,22 @@ function showErr(m) { errBox.textContent = m; errBox.classList.add('on'); }
 function hideErr() { errBox.classList.remove('on'); errBox.textContent = ''; }
 
 $('#clear').addEventListener('click', () => {
+  clearTimeout(_autoT); _lastAutoNum = '';
   CUR = ''; phone.value = ''; paint(); hideErr(); phone.focus();
+});
+
+/* 样例胶囊（P0-4）：尾 8888 / 顺子尾 / 普通号，一键填充并测算 */
+document.querySelectorAll('[data-sample]').forEach(b => {
+  b.addEventListener('click', () => {
+    const n = b.getAttribute('data-sample') || '';
+    const v = validate(n);
+    if (!v.ok || BUSY) return;
+    markInputStart();
+    clearTimeout(_autoT);
+    CUR = v.num; phone.value = fmtInput(v.num); paint(); hideErr();
+    _lastAutoNum = v.num;
+    runCast(v.num);
+  });
 });
 
 /* 随机号：真实存在的号段，避免生成无效号 */
@@ -110,6 +175,23 @@ $('#random').addEventListener('click', () => {
 
 /* ---------- 起盘 ---------- */
 const cast = $('#cast'), castStep = $('#castStep'), resultBox = $('#result');
+/* 示例盘（P0-1）：静态预渲染在 #result 内（无 JS 可见、可抓取），
+   用户测算后被真实结果替换；「再测一个」时恢复示例盘。 */
+const EXAMPLE_HTML = resultBox ? resultBox.innerHTML : '';
+function bindExampleCta() {
+  const b = $('#example-cta');
+  if (b) b.addEventListener('click', () => {
+    markInputStart();
+    $('#card-input').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    setTimeout(() => phone.focus(), 360);
+  });
+}
+function restoreExample() {
+  if (!resultBox) return;
+  resultBox.innerHTML = EXAMPLE_HTML;
+  resultBox.hidden = false;
+  bindExampleCta();
+}
 const STEPS = ['排数理 · 后四位取灵数…', '布磁场 · 八星两两分组…',
   '定五行 · 河图纳甲分布…', '察号型 · 豹子顺子对子…', '合四轴 · 加权出盘…'];
 
@@ -156,6 +238,58 @@ const KIND_CLS = { good: 'good', bad: 'bad', neutral: 'neutral' };
 
 let LAST = null;
 
+/* 广告位容器（P0-7）：过审前空容器不占高（CSS .ad-slot 高度 0），
+   过审后在此容器内挂 AdSense ins 即可，不遮挡输入与按钮。 */
+const adSlot = pos => `<div class="ad-slot" data-ad-pos="${pos}" aria-hidden="true"></div>`;
+
+/* 口径对照卡（P0-2）：三口径同引擎产出，差异一句 + 链 FAQ */
+function caliberCard(r) {
+  const c = caliberCompare(r.num);
+  if (!c || !c.ok) return '';
+  const row = (name, main, sub, primary) => `
+    <div class="cal-row${primary ? ' primary' : ''}">
+      <div class="cal-h"><span>${name}</span>${primary ? '<em>本站主口径</em>' : ''}</div>
+      <p class="cal-main">${main}</p>
+      <p class="cal-sub">${sub}</p>
+    </div>`;
+  return `
+  <section class="card" id="card-caliber">
+    <div class="card-h"><span class="ci">衡</span><h2>口径对照</h2>
+      <span class="hint">为什么别家分数不一样</span></div>
+    <div class="cal-grid">
+      ${row('本站四轴合参', `${Math.round(c.site.total)} 分 · ${esc(c.site.grade)} 级`, '磁场 34% + 数理 26% + 形态 22% + 五行 18% 加权', true)}
+      ${row('全号求和 81 数理', `${Math.round(c.full.point)} 分 · ${c.full.idx}「${esc(c.full.n)}」`, `11 位求和 ${c.full.sum} ÷ 80 余 ${c.full.idx}，${esc(numLevel(c.full.w))}：${esc(c.full.s)}`)}
+      ${row('后四位单数理', `${Math.round(c.tail.point)} 分 · ${c.tail.idx}「${esc(c.tail.n)}」`, `后四位 ${esc(String(c.tail.last4).padStart(4, '0'))} ÷ 80 余 ${c.tail.idx}，${esc(numLevel(c.tail.w))}：${esc(c.tail.s)}`)}
+    </div>
+    <p class="cal-diff">${esc(c.diff)}</p>
+    <p class="sl-more"><a href="#faq-caliber">口径差异详解见下方问答 →</a></p>
+  </section>`;
+}
+
+/* 免费深度预览（P0-5）：个性化目录，首节免费全文、余节标题+首句折叠 */
+function previewCard(r) {
+  const secs = reportPreview(r);
+  if (!secs) return '';
+  const body = secs.map(s => s.free ? `
+    <div class="prev-sec free">
+      <div class="prev-h"><span>${esc(s.title)}</span><em>免费全文</em></div>
+      <p>${esc(s.body)}</p>
+    </div>` : `
+    <div class="prev-sec locked">
+      <div class="prev-h"><span>${esc(s.title)}</span><em>深度报告展开</em></div>
+      <p>${esc(s.first)}</p>
+    </div>`).join('');
+  return `
+  <section class="card report-cta" id="card-preview">
+    <div class="card-h"><span class="ci">阅</span><h2>免费深度预览</h2>
+      <span class="hint">你的这盘专属目录</span></div>
+    <p class="report-txt">以下目录按你这盘的弱项、主导磁场与五行结构生成。首节免费展开全文，其余节先看标题与首句；深度报告与免费测算同一引擎、同一分数，展开的是解读深度。民俗参考，不保证任何结果。</p>
+    ${body}
+    <button class="btn-main" id="preview-cta" type="button"><span>深度报告即将开通 · 先看免费预览</span></button>
+    <p class="tip">开通通知见本站公告，或<a href="/contact">联系我们</a>留邮箱。报告说明见<a href="/report">深度报告页</a>。</p>
+  </section>`;
+}
+
 /* ---------- 结果渲染 ---------- */
 function render(r) {
   if (!r || !r.ok) { showErr(r ? r.err : '测算失败'); return; }
@@ -177,6 +311,8 @@ function render(r) {
     <p class="verdict-sub">${esc(r.grade.grade)} 级 · ${esc(r.grade.qian)} · 综合 ${Math.round(r.total)} 分</p>
     <p class="verdict-lead">${esc(r.verdict[0])}</p>
   </section>
+
+  ${adSlot('result-verdict')}
 
   <section class="card">
     <div class="sum">
@@ -208,6 +344,8 @@ function render(r) {
     <p class="tip" id="copy-tip"></p>
   </section>
 
+  ${caliberCard(r)}
+
   <section class="card">
     <div class="card-h"><span class="ci">貳</span><h2>五维画像</h2>
       <span class="hint">财 / 事 / 情 / 健 / 人</span></div>
@@ -220,6 +358,8 @@ function render(r) {
         <p class="dim-t">${esc(d.d)}</p>
       </div>`).join('')}
   </section>
+
+  ${adSlot('result-dims')}
 
   <section class="card">
     <div class="card-h"><span class="ci">叁</span><h2>81 数理灵数</h2>
@@ -278,11 +418,9 @@ function render(r) {
     <p class="tip">以上为民俗数理推演，非事实判断。号码不决定命运，习惯才决定。</p>
   </section>
 
-  <section class="card report-cta">
-    <p class="report-price">¥9.9 <span>深度报告</span></p>
-    <p class="report-txt">这盘的五维逐项解读、4 组磁场逐组拆解、五行补强与候选号对比结论，收在深度报告里。免费与付费同一引擎、同一分数，付费买的是解读深度。民俗参考，不保证任何结果。</p>
-    <a class="btn-sub btn-link" href="/report">查看报告说明</a>
-  </section>
+  ${adSlot('result-advice')}
+
+  ${previewCard(r)}
 
   <section class="card">
     <div class="card-h"><span class="ci">捌</span><h2>选号推荐</h2>
@@ -321,6 +459,29 @@ function render(r) {
   resultBox.hidden = false;
   resultBox.setAttribute('tabindex', '-1');
   resultBox.setAttribute('aria-label', '测算结果');
+  track('cast_done', { grade: r.grade.grade, total_bucket: Math.floor(r.total / 10) * 10 });
+  const prevEl = $('#card-preview');
+  if (prevEl) {
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver(es => {
+        if (es.some(e => e.isIntersecting)) { track('report_preview_view', { grade: r.grade.grade }); io.disconnect(); }
+      }, { threshold: 0.3 });
+      io.observe(prevEl);
+    } else {
+      track('report_preview_view', { grade: r.grade.grade });
+    }
+  }
+  const calLink = resultBox.querySelector('a[href="#faq-caliber"]');
+  if (calLink) calLink.addEventListener('click', () => {
+    const faq = $('#faq-caliber');
+    if (faq) faq.open = true;
+  });
+  const pCta = $('#preview-cta');
+  if (pCta) pCta.addEventListener('click', () => {
+    track('report_preview_view', { grade: r.grade.grade, via: 'cta' });
+    const first = prevEl && prevEl.querySelector('.prev-sec.free');
+    if (first) first.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  });
   bindActs();
   bindRec();
   bindPlans();
@@ -493,15 +654,16 @@ function bindActs() {
   });
 
   const s = $('#share');
-  if (s) s.addEventListener('click', () => { shareCard(); });
+  if (s) s.addEventListener('click', () => { track('share_click', {}); shareCard(); });
 
   const cAdd = $('#cmpadd');
   if (cAdd) cAdd.addEventListener('click', () => { if (LAST) compare.add(LAST); });
 
   const a = $('#again');
   if (a) a.addEventListener('click', () => {
+    clearTimeout(_autoT); _lastAutoNum = '';
     CUR = ''; phone.value = ''; paint(); hideErr();
-    resultBox.hidden = true; resultBox.innerHTML = '';
+    restoreExample();
     $('#card-input').scrollIntoView({ behavior: 'smooth', block: 'start' });
     setTimeout(() => phone.focus(), 360);
   });
@@ -762,7 +924,8 @@ const compare = initCompare({
   esc,
   analyze,
   toast,
-  shareCompare: shareCompareCard
+  shareCompare: shareCompareCard,
+  onAdd: () => track('compare_add', {})
 });
 const shareCard = initShare({
   getLast: () => LAST,
@@ -773,14 +936,36 @@ const shareCard = initShare({
 });
 paint();
 renderHist(readHist());
+bindExampleCta();
 
-/* 深链支持：https://laicai.us.ci/?n=13800138000 直接出结果。
-   现在用于手动分享；后续任何"把某个号的结论发给别人"的路径都走它。 */
+/* 对比前置区（P0-3）：静态示例排名表 + 一键把候选号放进来比 */
+(function bindCompareFront() {
+  const cta = $('#compare-cta');
+  if (cta) cta.addEventListener('click', () => {
+    markInputStart();
+    $('#card-input').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    setTimeout(() => phone.focus(), 360);
+  });
+  document.querySelectorAll('[data-cmp-use]').forEach(b => b.addEventListener('click', () => {
+    const v = validate(b.getAttribute('data-cmp-use') || '');
+    if (!v.ok || BUSY) return;
+    markInputStart();
+    CUR = v.num; phone.value = fmtInput(v.num); paint(); hideErr();
+    _lastAutoNum = v.num;
+    runCast(v.num);
+  }));
+  document.querySelectorAll('[data-cmp-add]').forEach(b => b.addEventListener('click', () => {
+    const r = analyze(b.getAttribute('data-cmp-add') || '');
+    if (r && r.ok) compare.add(r);
+  }));
+})();
+
+/* 深链支持（P0-6）：?n= / ?shuli=NN / ?cichang=slug / ?tail=D / ?guide=slug
+   参数白名单校验在 engine.parseDeepLink；非法参数回落普通首页（示例盘保留）。 */
 try {
-  const qn = new URLSearchParams(location.search).get('n');
-  if (qn) {
-    const v = validate(qn);
-    if (v.ok) { CUR = v.num; phone.value = fmtInput(v.num); paint(); runCast(v.num); }
+  if (DEEP && DEEP.num) {
+    const v = validate(DEEP.num);
+    if (v.ok) { CUR = v.num; phone.value = fmtInput(v.num); paint(); _lastAutoNum = v.num; runCast(v.num); }
   }
 } catch (e) { }
 const histClear = $('#hist-clear');
