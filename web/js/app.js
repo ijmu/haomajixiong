@@ -1,10 +1,10 @@
 /* app.js · 界面层（DOM + SVG，零 canvas） */
 import { analyze, validate, normalizeInput, recommend, fmtFull,
-         sanitizePlans, sanitizeRec } from './engine.js?v=20260929x';
+         sanitizePlans, sanitizeRec } from './engine.js?v=20261209u';
 import { CIGROUP, CIZERO, FIVE, NUM, TAIL, WUXING_ORDER, WUXING_TEXT, LEVEL_W, numLevel, carrierOf }
-  from './data.js?v=20260929x';
-import { initShare, drawCompareCard, exportCanvasImage } from './share.js?v=20260929x';
-import { initCompare } from './compare.js?v=20260929x';
+  from './data.js?v=20261209u';
+import { initShare, drawCompareCard, exportCanvasImage } from './share.js?v=20261209u';
+import { initCompare } from './compare.js?v=20261209u';
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c =>
@@ -172,6 +172,12 @@ function render(r) {
   ];
 
   resultBox.innerHTML = `
+  <section class="card verdict-card">
+    <p class="verdict-big ${tone}">${esc(r.grade.luck)}</p>
+    <p class="verdict-sub">${esc(r.grade.grade)} 级 · ${esc(r.grade.qian)} · 综合 ${Math.round(r.total)} 分</p>
+    <p class="verdict-lead">${esc(r.verdict[0])}</p>
+  </section>
+
   <section class="card">
     <div class="sum">
       ${ring(r.total, tone)}
@@ -226,6 +232,7 @@ function render(r) {
         <p class="sl-calc">算法：后四位 <b>${esc(String(r.shuli.last4).padStart(4, '0'))}</b> ÷ 80，余数
           <b>${r.shuli.idx}</b>${r.shuli.idx === 80 ? '（整除取 80）' : ''} → 查 81 数理表得「${esc(r.shuli.n)}」，
           数理分 <b>${Math.round(r.shuli.point)}</b> / 100。</p>
+        <p class="sl-more"><a href="/shuli/${r.shuli.idx}">查看 ${r.shuli.idx} 数理详解：同级数理与尾号示例 →</a></p>
       </div>
     </div>
   </section>
@@ -269,6 +276,12 @@ function render(r) {
         <p>${esc(a.d)}</p>
       </div>`).join('') : '<p class="lead">此盘无明显弱项，无需特别化解。</p>'}
     <p class="tip">以上为民俗数理推演，非事实判断。号码不决定命运，习惯才决定。</p>
+  </section>
+
+  <section class="card report-cta">
+    <p class="report-price">¥9.9 <span>深度报告</span></p>
+    <p class="report-txt">这盘的五维逐项解读、4 组磁场逐组拆解、五行补强与候选号对比结论，收在深度报告里。免费与付费同一引擎、同一分数，付费买的是解读深度。民俗参考，不保证任何结果。</p>
+    <a class="btn-sub btn-link" href="/report">查看报告说明</a>
   </section>
 
   <section class="card">
