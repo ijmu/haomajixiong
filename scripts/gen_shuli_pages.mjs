@@ -251,7 +251,7 @@ ${ADS}
 <main>
   <section class="card sl-hero">
     <p class="sl-hero-lv ${seg.tone}">${esc(lvNames)}</p>
-    <h1 class="sl-hero-name">${esc(seg.name)} · ${items.length} 数详解</h1>
+    <h1 class="sl-hero-name">81数理${esc(seg.name)}详解 · ${items.length} 数</h1>
     <p class="sl-hero-s">后四位 ÷ 80 · 余数落本段查此页</p>
   </section>
 

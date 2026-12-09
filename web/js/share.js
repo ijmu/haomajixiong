@@ -356,16 +356,17 @@ export function drawCompareCard(list, verdict, clamp) {
   return cv;
 }
 
-/* 出图后的统一链路：系统分享(带文件) → 下载 → 弹层长按保存。
-   结果卡与对比卡共用，避免两条降级路径日后改不同步。 */
+/* 出图后的统一链路：系统分享(带文件) → 弹层在线查看（长按/右键保存）。
+   结果卡与对比卡共用，避免两条降级路径日后改不同步。
+   不做程序化文件下载（Safe Browsing 处置 2026-12-10）：图片只在页面内
+   展示，用户自行长按或右键保存，站点不触发任何下载。 */
 export async function exportCanvasImage(cv, fname, title, text, io) {
   const { $, say } = io;
   /* 不用 cv.toBlob：其回调在部分 WebView 里可能永不触发（实测把整个流程挂死，
      toast 停在"正在生成…"不再前进）。toDataURL 是同步 API，先取数据 URL
-     再转 Blob，路径确定、无回调依赖。 */
+     再转 Blob 供系统分享，路径确定、无回调依赖。 */
   const durl = cv.toDataURL('image/png');
   const blob = dataURLtoBlob(durl);
-  const url = URL.createObjectURL(blob);
   const file = new File([blob], fname, { type: 'image/png' });
 
   /* navigator.share 要求「用户激活」。激活过期时它不按规范抛 NotAllowedError，
@@ -384,12 +385,6 @@ export async function exportCanvasImage(cv, fname, title, text, io) {
       if (e && e.name === 'AbortError') { say('已取消分享'); return; }
     }
   }
-  try {
-    const a = document.createElement('a');
-    a.href = url; a.download = fname;
-    document.body.appendChild(a); a.click(); a.remove();
-    say('✓ 已生成图片，若未自动下载请改用长按保存');
-  } catch (e) { /* 继续走兜底 */ }
-  showImageModal($, url, '长按图片可保存到相册');
+  showImageModal($, durl, '长按图片可保存到相册（电脑端右键另存）');
   say('已生成分享图 · 长按图片保存');
 }

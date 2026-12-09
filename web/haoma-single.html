@@ -11,7 +11,7 @@
 <meta name="format-detection" content="telephone=no">
 <title>号码玄机 · 手机号码吉凶测算</title>
 <meta name="description" content="输入手机号，以 81 数理、八星数字磁场、河图五行与号码形态四轴测算吉凶，输出五维画像与化解建议。纯前端本地计算，号码不上传。">
-<link rel="canonical" href="https://laicai.us.ci/">
+<link rel="canonical" href="https://laicai.us.ci/haoma-single">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="号码玄机">
 <meta property="og:locale" content="zh_CN">
@@ -1835,16 +1835,17 @@ function drawCompareCard(list, verdict, clamp) {
   return cv;
 }
 
-/* 出图后的统一链路：系统分享(带文件) → 下载 → 弹层长按保存。
-   结果卡与对比卡共用，避免两条降级路径日后改不同步。 */
+/* 出图后的统一链路：系统分享(带文件) → 弹层在线查看（长按/右键保存）。
+   结果卡与对比卡共用，避免两条降级路径日后改不同步。
+   不做程序化文件下载（Safe Browsing 处置 2026-12-10）：图片只在页面内
+   展示，用户自行长按或右键保存，站点不触发任何下载。 */
 async function exportCanvasImage(cv, fname, title, text, io) {
   const { $, say } = io;
   /* 不用 cv.toBlob：其回调在部分 WebView 里可能永不触发（实测把整个流程挂死，
      toast 停在"正在生成…"不再前进）。toDataURL 是同步 API，先取数据 URL
-     再转 Blob，路径确定、无回调依赖。 */
+     再转 Blob 供系统分享，路径确定、无回调依赖。 */
   const durl = cv.toDataURL('image/png');
   const blob = dataURLtoBlob(durl);
-  const url = URL.createObjectURL(blob);
   const file = new File([blob], fname, { type: 'image/png' });
 
   /* navigator.share 要求「用户激活」。激活过期时它不按规范抛 NotAllowedError，
@@ -1863,13 +1864,7 @@ async function exportCanvasImage(cv, fname, title, text, io) {
       if (e && e.name === 'AbortError') { say('已取消分享'); return; }
     }
   }
-  try {
-    const a = document.createElement('a');
-    a.href = url; a.download = fname;
-    document.body.appendChild(a); a.click(); a.remove();
-    say('✓ 已生成图片，若未自动下载请改用长按保存');
-  } catch (e) { /* 继续走兜底 */ }
-  showImageModal($, url, '长按图片可保存到相册');
+  showImageModal($, durl, '长按图片可保存到相册（电脑端右键另存）');
   say('已生成分享图 · 长按图片保存');
 }
 globalThis.__share = { initShare, drawCompareCard, exportCanvasImage };
@@ -2912,7 +2907,7 @@ function renderHist(list) {
 }
 
 /* ---------- 启动 ---------- */
-/* 对比成图：复用 share.js 的绘制与出图链路（分享→下载→长按保存） */
+/* 对比成图：复用 share.js 的绘制与出图链路（分享→弹层在线查看长按保存） */
 async function shareCompareCard(list, verdict) {
   toast('正在生成对比图…');
   try {
@@ -2965,5 +2960,29 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
   ;
 }
 </script>
+
+<section class="card" id="hs-note">
+  <div class="card-h"><span class="ci">注</span><h2>单文件版说明</h2></div>
+  <div class="about">
+    <p>本页是号码玄机的单文件离线版：测算引擎、81 数理数据表、八星磁场组合表与样式全部内嵌在一个 HTML 文件里，保存到本地后断网也能测算。单文件版与在线版共用同一套四轴口径——81 数理占 26%、八星磁场占 34%、号码形态占 22%、河图五行占 18%，同一号码在两版中的分数与评级完全一致。</p>
+    <p>使用方式：输入 11 位手机号码，点击测算即可得到综合分、评级、五维画像与四轴拆解。全部计算在本地完成，号码不上传、不联网。单文件版不包含在线版的内容页（数理长尾页、磁场详解、选号指南），需要逐数解读与选号方法时请访问在线版 laicai.us.ci。本站内容为传统民俗数理与数字能量学说法，属文化娱乐参考，不构成任何决策建议，不保证任何结果。</p>
+  </div>
+</section>
+
+<section class="card" id="hs-faq">
+  <div class="card-h"><span class="ci">问</span><h2>单文件版常见问题</h2></div>
+  <div class="about">
+    <p><b>问：单文件版和在线版结果一样吗？</b><br>一样。两版共用同一套四轴引擎与数据表，同一号码的综合分、五维分与评级完全一致；区别只在单文件版没有内容页与深度预览，在线版有数理长尾页、磁场详解与选号指南。</p>
+    <p><b>问：单文件版会联网或上传号码吗？</b><br>不会。单文件版全部资源内嵌，测算在本地完成，不产生任何网络请求；你可以断网使用，也可以用浏览器网络面板自行验证。</p>
+    <p><b>问：分数低是不是说明号码不好？</b><br>分数只表示本站民俗口径下该号码的结构相对位置，不代表现实吉凶。评级中上的号码不必因单项弱项换号；确需选号时，用在线版指南的四步法比较候选号的相对排序，并把换号的真实成本算进去。</p>
+  </div>
+</section>
+
+<section class="card" id="hs-ver">
+  <div class="card-h"><span class="ci">版</span><h2>版本与更新</h2></div>
+  <div class="about">
+    <p>单文件版随在线版口径同步更新：数据表或引擎权重调整时，在线版与单文件版同批发布，版本号写在页面底部。旧版单文件仍可离线使用，但口径以最新版为准；若旧版与在线版结果不一致，请打开在线版最新页面重新测算。本页不提供文件下载、不自动更新，口径以在线版为准。</p>
+  </div>
+</section>
 </body>
 </html>

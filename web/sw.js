@@ -7,7 +7,7 @@
    2) 网络失败时兜底链 resolve 成 undefined → respondWith(undefined) → 上述报错。
    v2：导航响应以普通 Request 为键写缓存；兜底末尾保证返回离线页；
    缓存版本 v2（activate 清掉 v1 坏缓存）。 */
-const CACHE = 'haoma-v4';
+const CACHE = 'haoma-v6';
 const SHELL = ['/', '/style.css', '/404.html',
   '/js/app.js', '/js/data.js', '/js/engine.js', '/js/share.js', '/js/compare.js',
   '/apple-touch-icon.png', '/favicon-32.png', '/manifest.json'];

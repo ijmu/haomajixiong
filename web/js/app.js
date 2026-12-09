@@ -3,7 +3,7 @@ import { analyze, validate, normalizeInput, recommend, fmtFull,
          sanitizePlans, sanitizeRec, caliberCompare, parseDeepLink, reportPreview } from './engine.js?v=20261210c';
 import { CIGROUP, CIZERO, FIVE, NUM, TAIL, WUXING_ORDER, WUXING_TEXT, LEVEL_W, numLevel, carrierOf }
   from './data.js?v=20261210c';
-import { initShare, drawCompareCard, exportCanvasImage } from './share.js?v=20261210c';
+import { initShare, drawCompareCard, exportCanvasImage } from './share.js?v=20261210d';
 import { initCompare } from './compare.js?v=20261210c';
 
 const $ = s => document.querySelector(s);
@@ -903,7 +903,7 @@ function renderHist(list) {
 }
 
 /* ---------- 启动 ---------- */
-/* 对比成图：复用 share.js 的绘制与出图链路（分享→下载→长按保存） */
+/* 对比成图：复用 share.js 的绘制与出图链路（分享→弹层在线查看长按保存） */
 async function shareCompareCard(list, verdict) {
   toast('正在生成对比图…');
   try {
