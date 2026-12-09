@@ -3,6 +3,7 @@
    内容口径：数理名/断语/等级全部取自引擎既有数据，不新编断语；
    页面中的算法说明为后四位 mod 80 的算术事实。 */
 import { SHULI, numLevel } from '../web/js/data.js';
+import { COMMENTARY } from './shuli_commentary.mjs';
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -22,10 +23,28 @@ function examples(idx) {
   return base.filter(v => v <= 9999).map(v => String(v).padStart(4, '0'));
 }
 
+/* 吉凶分段（分段详解页 + 单数页回链） */
+const SEGMENTS = [
+  { slug: 'daji', name: '大吉数理段', ws: [1], tone: 'good',
+    intro: '81 数理按吉凶权重分五档，大吉档权重为 1，是数理轴的满分段。本段共 25 数，传统解读清一色偏向开创、顺遂、福寿与名望：太极、三才、五行、六爻是格局之吉，旱苗逢雨、春日牡丹、旭日东升是势头之吉，福寿、厚重、掘藏得金是实利之吉，明月中天、升天、猛虎出林是威望之吉。大吉段的共同点是「吉法明确」——每数的吉都有具体落点（财、名、人缘、家宅），选号时可按用途对号入座，而不是笼统追「大吉」二字。',
+    advice: '选号时落大吉灵数只是第一步：数理轴占总评 26%，大吉灵数贡献的是满分数理分，但收尾磁场若入凶星、五行若缺行严重，总评照样会被拖住。正确顺序是先在本段按用途挑灵数（经营看 24 掘藏得金、32 宝马金鞍，品牌看 21 明月中天、33 升天，家庭看 15 福寿、67 家道昌隆），再倒推后四位，最后核对收尾组星名与五行分布。大吉段内部也忌贪多：灵数大吉而全号数字种类过少，形态分会被拉低，结构均衡的大吉号才耐看。' },
+  { slug: 'ji', name: '吉数理段', ws: [0.8], tone: 'good',
+    intro: '吉档权重 0.8，共 9 数：刚毅、坚刚、刚强、铁镜重磨、荣俊、智谋、高楼望月、富贵荣华、寒雪青松。这一段的吉法与大吉段不同——大吉多靠格局与时势，吉段多靠「人」：刚毅与坚刚靠意志，荣俊与智谋靠才智，铁镜重磨与寒雪青松靠后劲，高楼望月靠文昌静气。传统解读里，吉段是「努力型吉数」：底子好，但吉气要靠持续投入才能兑现，不像大吉段那样顺势而为。',
+    advice: '吉段灵数适合正在积累期、靠专业与坚持吃饭的人：数理分 86 分（30+0.8×70），与大吉只差 14 分，在总评里折算约 3.6 分——磁场收尾入吉星完全补得回来。选号时若大吉灵数的候选号磁场结构差，不如选吉段灵数但磁场、五行双优的号。吉段内部按路径挑：攻坚选 7、17，守业选 8，文职选 35，经营选 39，先难后荣的转型期选 57 或 18。' },
+  { slug: 'banji', name: '半吉数理段', ws: [0.5], tone: 'neu',
+    intro: '半吉档权重 0.5，共 13 数：非运、磨铁成针、退安、转变、小舟入海、盛衰交加、外祥内患、晚行遇月、石上藏玉、志高力微、退守、家庭有悦、晚苦。半吉段的传统解读有一个共同结构——「吉凶参半、成败在人」：小舟入海讲体量与野心的匹配，盛衰交加讲周期，转变讲顺境留后手，退守与退安讲以退为进。这一段不是「不好」，而是「不稳定」：同样的灵数，准备充分时是转机，麻痹大意时是险情。',
+    advice: '灵数落半吉段的号码，数理分 65 分（30+0.5×70），在总评里比大吉少约 9 分，磁场与形态两轴完全可以补回。已有号码落半吉段不必换号：把该数的传统提醒当作行为纪律即可（转变防松懈、晚苦防口舌、退守保现金流）。选号阶段则建议同尾号优先大吉与吉段灵数，半吉段作备选——尤其是尾号可选灵数里有大吉时，没有理由先挑半吉。' },
+  { slug: 'xiong', name: '凶数理段', ws: [0.2, 0], tone: 'bad',
+    intro: '凶档权重 0.2 与大凶档权重 0 合为凶段，共 33 数。这一段的传统解读各有各的「凶法」：两仪、秋草逢霜是时运未至，掘井无泉、磨铁成针式使错力，散财、非业是财路漏损，罗网系身、进退失据是局势被困，阔水浮萍、骨肉分离是根基与连接问题。把凶段读成「判决」是误读：传统数理的凶段本质是一张问题清单，每条凶都对应一个具体的结构性提醒，读懂凶法，恰好知道该补什么。',
+    advice: '号码灵数落凶段，先看整号：数理轴只占 26%，大凶灵数数理分 30 分，与大吉差约 18 分总评——磁场收尾入天医、延年等吉星，五行俱全，形态分扎实，整号完全可以是中上结构。本站引擎的评级分布里，灵数大凶但总评 B 级以上的号码并不少见。选号阶段则明确建议避开凶段灵数：每个尾号都有 8 个可选灵数，吉面选择足够多，没有理由在凶段里挑。已在用号码落凶段的，把对应提醒转成行为纪律，比换号划算得多——换号成本账见选号指南。' }
+];
+
 function page(idx) {
   const s = SHULI[idx];
   const lv = numLevel(s.w);
   const t = tone(s.w);
+  const cm = COMMENTARY[idx];
+  const seg = SEGMENTS.find(g => g.ws.includes(s.w));
   const prev = idx > 1 ? idx - 1 : 80;
   const next = idx < 80 ? idx + 1 : 1;
   const sameLv = SHULI.map((x, i) => ({ x, i })).filter(o => o.i >= 1 && o.i !== idx && o.x.w === s.w).slice(0, 8);
@@ -97,6 +116,15 @@ ${ADS}
   </section>
 
   <section class="card">
+    <div class="card-h"><span class="ci">解</span><h2>${idx} 数理详解：${esc(s.n)}</h2></div>
+    <div class="about">
+      <p><b>提要：</b>${esc(cm.s)}</p>
+${cm.p.map(p => `      <p>${esc(p)}</p>`).join('\n')}
+      <p>以上为传统数理的意象解读，属民俗文化参考；${idx} 数理所属的<a href="/shuli/${seg.slug}">${esc(seg.name)}</a>有全段对照与选号建议。数理分 = 30 + 权重 × 70，本数权重 ${s.w}，数理分 ${30 + s.w * 70} 分。</p>
+    </div>
+  </section>
+
+  <section class="card">
     <div class="card-h"><span class="ci">同</span><h2>同为「${esc(lv)}」的数理</h2></div>
     <div class="sl-grid">
       ${sameLv.map(o => `<a class="sl-cell ${tone(o.x.w)}" href="/shuli/${o.i}"><b>${o.i}</b><span>${esc(o.x.n)}</span></a>`).join('\n      ')}
@@ -116,7 +144,99 @@ ${ADS}
 </main>
 <footer>
   <p>本站内容为传统民俗数理与数字能量学说法，属<b>文化娱乐参考</b>，不构成任何医学、投资、法律或人生决策建议。号码吉凶不改变现实因果，请勿据此消费或换号。</p>
-  <p class="cr"><a href="/">号码吉凶测算</a> · <a href="/shuli/">81 数理总表</a> · <a href="/cichang/">八星磁场</a> · <a href="/tail/">尾号吉凶</a> · <a href="/guide/">选号指南</a> · <a href="/about">关于本站</a> · <a href="/privacy">隐私政策</a> · <a href="/contact">联系我们</a></p>
+  <p class="cr"><a href="/">号码吉凶测算</a> · <a href="/shuli/">81 数理总表</a> · <a href="/cichang/">八星磁场</a> · <a href="/tail/">尾号吉凶</a> · <a href="/guide/">选号指南</a> · <a href="/about">关于本站</a> · <a href="/privacy">隐私政策</a> · <a href="/disclaimer">免责声明</a> · <a href="/terms">服务条款</a> · <a href="/contact">联系我们</a> · <a href="https://useai.us.ci/" target="_blank" rel="noopener">周公解梦</a></p>
+</footer>
+</body>
+</html>
+`;
+}
+
+function segmentPage(seg) {
+  const items = SHULI.map((x, i) => ({ x, i })).filter(o => o.i >= 1 && seg.ws.includes(o.x.w));
+  const lvNames = seg.ws.map(w => numLevel(w)).join(' / ');
+  const title = `81数理${seg.name}详解 · ${items.length}个${lvNames}数理吉凶与选号建议`;
+  const desc = `81数理${seg.name}（${lvNames}）共${items.length}数：逐数断语、意象解读与选号建议，号码后四位除以80余数落本段时查此页。`;
+  const entries = items.map(o => `    <section class="card">
+    <div class="card-h"><span class="ci">${o.i}</span><h2><a href="/shuli/${o.i}">${o.i} 数理 · ${esc(o.x.n)}</a></h2></div>
+    <div class="about">
+      <p>「${esc(o.x.s)}」——${esc(COMMENTARY[o.i].s)}<a href="/shuli/${o.i}">读 ${o.i} 数理详解 →</a></p>
+    </div>
+  </section>`).join('\n');
+  const ld = { '@context': 'https://schema.org', '@graph': [
+    { '@type': 'Article', headline: title, description: desc, inLanguage: 'zh-CN',
+      author: { '@type': 'Organization', name: '号码玄机编辑部', url: `${SITE}/about` },
+      mainEntityOfPage: `${SITE}/shuli/${seg.slug}` },
+    { '@type': 'BreadcrumbList', itemListElement: [
+      { '@type': 'ListItem', position: 1, name: '号码吉凶测算', item: `${SITE}/` },
+      { '@type': 'ListItem', position: 2, name: '81数理总表', item: `${SITE}/shuli/` },
+      { '@type': 'ListItem', position: 3, name: seg.name, item: `${SITE}/shuli/${seg.slug}` } ] },
+    { '@type': 'FAQPage', mainEntity: [
+      { '@type': 'Question', name: `号码灵数落${seg.name}是什么意思？`,
+        acceptedAnswer: { '@type': 'Answer', text: `取号码后四位除以80，余数为灵数；余数落在本段${items.length}个数理之一时，即属${seg.name}（${lvNames}）。数理只占本站总评26%，还要与八星磁场、号码形态、河图五行合参。` } },
+      { '@type': 'Question', name: `${seg.name}选号要注意什么？`,
+        acceptedAnswer: { '@type': 'Answer', text: seg.advice } } ] } ] };
+  return `<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+${CONSENT}
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0a10">
+<title>${esc(title)} | 号码玄机</title>
+<meta name="description" content="${esc(desc)}">
+<link rel="canonical" href="${SITE}/shuli/${seg.slug}">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="号码玄机">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:url" content="${SITE}/shuli/${seg.slug}">
+<meta property="og:title" content="${esc(title)}">
+<meta property="og:description" content="${esc(desc)}">
+<meta property="og:image" content="${SITE}/og.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="stylesheet" href="/style.css?v=20261210a">
+${ADS}
+<script type="application/ld+json">${JSON.stringify(ld)}</script>
+</head>
+<body>
+<div class="bg" aria-hidden="true"><div class="bg-glow"></div></div>
+<header class="top top-sub">
+  <p class="crumb"><a href="/">号码吉凶测算</a> · <a href="/shuli/">81 数理总表</a></p>
+</header>
+<main>
+  <section class="card sl-hero">
+    <p class="sl-hero-lv ${seg.tone}">${esc(lvNames)}</p>
+    <h1 class="sl-hero-name">${esc(seg.name)} · ${items.length} 数详解</h1>
+    <p class="sl-hero-s">后四位 ÷ 80 · 余数落本段查此页</p>
+  </section>
+
+  <section class="card">
+    <div class="card-h"><span class="ci">段</span><h2>本段总览</h2></div>
+    <div class="about">
+      <p>${esc(seg.intro)}</p>
+      <p>本段数理：${items.map(o => `<a href="/shuli/${o.i}">${o.i} ${esc(o.x.n)}</a>`).join(' · ')}</p>
+    </div>
+  </section>
+
+${entries}
+
+  <section class="card">
+    <div class="card-h"><span class="ci">选</span><h2>本段选号建议</h2></div>
+    <div class="about"><p>${esc(seg.advice)}</p></div>
+    <a class="btn-main btn-link" href="/#card-input">测我的号码总评</a>
+    <p class="tip">免费测算 · 号码只在本机浏览器计算，不上传。</p>
+  </section>
+
+  <section class="card">
+    <div class="card-h"><span class="ci">段</span><h2>其他分段</h2></div>
+    <div class="sl-grid">
+      ${SEGMENTS.filter(g => g.slug !== seg.slug).map(g => `<a class="sl-cell ${g.tone}" href="/shuli/${g.slug}"><b>${esc(g.name.replace('数理段', ''))}</b><span>${SHULI.filter((x, i) => i >= 1 && g.ws.includes(x.w)).length} 数</span></a>`).join('\n      ')}
+    </div>
+    <div class="sl-nav"><a href="/shuli/">全部 81 数理</a><a href="/guide/wuge-pouxiang-yuanli">五格剖象法原理</a><a href="/guide/">选号指南</a></div>
+  </section>
+</main>
+<footer>
+  <p>本站内容为传统民俗数理与数字能量学说法，属<b>文化娱乐参考</b>，不构成任何医学、投资、法律或人生决策建议。号码吉凶不改变现实因果，请勿据此消费或换号。</p>
+  <p class="cr"><a href="/">号码吉凶测算</a> · <a href="/shuli/">81 数理总表</a> · <a href="/cichang/">八星磁场</a> · <a href="/tail/">尾号吉凶</a> · <a href="/guide/">选号指南</a> · <a href="/about">关于本站</a> · <a href="/privacy">隐私政策</a> · <a href="/disclaimer">免责声明</a> · <a href="/terms">服务条款</a> · <a href="/contact">联系我们</a> · <a href="https://useai.us.ci/" target="_blank" rel="noopener">周公解梦</a></p>
 </footer>
 </body>
 </html>
@@ -172,6 +292,7 @@ ${ADS}
   <section class="card">
     <div class="about">
       <p>81 数理源于五格剖象法：取号码后四位除以 80，余数为灵数（整除取 80），对照下表得吉凶等级。点任意数理进入详解页。</p>
+      <p>按吉凶分段读：<a href="/shuli/daji">大吉数理段</a>（25 数）· <a href="/shuli/ji">吉数理段</a>（9 数）· <a href="/shuli/banji">半吉数理段</a>（13 数）· <a href="/shuli/xiong">凶数理段</a>（33 数），每段有逐数解读与选号建议。五格剖象法的来历与算法见<a href="/guide/wuge-pouxiang-yuanli">原理详解</a>。</p>
       <p>数理占本站总评权重 26%，与八星磁场、号码形态、河图五行合参。<a href="/#card-input">直接测我的号码 →</a></p>
     </div>
   </section>
@@ -179,7 +300,7 @@ ${ADS}
 </main>
 <footer>
   <p>本站内容为传统民俗数理说法，属<b>文化娱乐参考</b>，不构成任何决策建议。</p>
-  <p class="cr"><a href="/">号码吉凶测算</a> · <a href="/cichang/">八星磁场</a> · <a href="/tail/">尾号吉凶</a> · <a href="/guide/">选号指南</a> · <a href="/report">深度报告</a> · <a href="/about">关于本站</a> · <a href="/privacy">隐私政策</a> · <a href="/contact">联系我们</a></p>
+  <p class="cr"><a href="/">号码吉凶测算</a> · <a href="/cichang/">八星磁场</a> · <a href="/tail/">尾号吉凶</a> · <a href="/guide/">选号指南</a> · <a href="/report">深度报告</a> · <a href="/about">关于本站</a> · <a href="/privacy">隐私政策</a> · <a href="/disclaimer">免责声明</a> · <a href="/terms">服务条款</a> · <a href="/contact">联系我们</a> · <a href="https://useai.us.ci/" target="_blank" rel="noopener">周公解梦</a></p>
 </footer>
 </body>
 </html>
@@ -188,6 +309,7 @@ ${ADS}
 
 mkdirSync(join(WEB, 'shuli'), { recursive: true });
 for (let i = 1; i <= 80; i++) writeFileSync(join(WEB, 'shuli', `${i}.html`), page(i));
+for (const seg of SEGMENTS) writeFileSync(join(WEB, 'shuli', `${seg.slug}.html`), segmentPage(seg));
 writeFileSync(join(WEB, 'shuli', 'index.html'), indexPage());
 
 /* sitemap 单源在 gen_content_pages.mjs（覆盖全站），此处不再写，避免双源漂移 */

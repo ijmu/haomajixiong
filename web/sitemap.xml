@@ -7,6 +7,10 @@
   <url><loc>https://laicai.us.ci/guide/</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://laicai.us.ci/report</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://laicai.us.ci/about</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://laicai.us.ci/shuli/daji</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://laicai.us.ci/shuli/ji</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://laicai.us.ci/shuli/banji</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://laicai.us.ci/shuli/xiong</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://laicai.us.ci/shuli/1</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://laicai.us.ci/shuli/2</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://laicai.us.ci/shuli/3</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
@@ -111,6 +115,11 @@
   <url><loc>https://laicai.us.ci/guide/weishenme-buyiyang</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://laicai.us.ci/guide/huanhau-qian</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://laicai.us.ci/guide/shouji-hao-jixiong-zenme-suan</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://laicai.us.ci/guide/wuge-pouxiang-yuanli</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://laicai.us.ci/guide/chepai-hao-jixiong</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://laicai.us.ci/guide/shouji-xuanhao-zhinan</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://laicai.us.ci/privacy</loc><changefreq>monthly</changefreq><priority>0.3</priority></url>
+  <url><loc>https://laicai.us.ci/disclaimer</loc><changefreq>monthly</changefreq><priority>0.3</priority></url>
+  <url><loc>https://laicai.us.ci/terms</loc><changefreq>monthly</changefreq><priority>0.3</priority></url>
   <url><loc>https://laicai.us.ci/contact</loc><changefreq>monthly</changefreq><priority>0.3</priority></url>
 </urlset>
