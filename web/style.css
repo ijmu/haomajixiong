@@ -593,3 +593,25 @@ a.btn-sub.btn-link{padding:11px 22px}
 .ex-meta{margin:6px 0 0;font-size:12.5px;color:var(--dim);line-height:1.7}
 .ex-note{margin:8px 0 0;font-size:12.5px;color:var(--gold2);line-height:1.7}
 .about ul{margin:0 0 11px;padding-left:18px}
+
+/* 深度报告生成页 */
+.fld-l{display:block;margin:14px 0 7px;font-size:12.5px;color:var(--dim);letter-spacing:.06em}
+.order-in{font-size:15px;letter-spacing:.06em}
+.cand-in{display:block;width:100%;padding:12px 15px;border-radius:var(--rs);background:var(--card2);
+  border:1px solid var(--line2);color:var(--txt);font-family:var(--ffm);font-size:14px;line-height:1.7;
+  outline:none;resize:vertical;transition:border-color .18s}
+.cand-in:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(217,184,119,.1)}
+.cand-in::placeholder{color:var(--dim2);font-family:var(--ff);font-size:13px}
+.rep-head{text-align:center}
+.rep-num{margin:2px 0 0;font-family:var(--ffm);font-size:26px;font-weight:700;letter-spacing:.08em;color:var(--txt)}
+.rep-total{margin:8px 0 0;font-family:var(--ffs);font-size:20px;font-weight:700;color:var(--gold)}
+.rep-lead{margin:10px 0 0;font-size:13.5px;color:var(--dim);line-height:1.8}
+.rep-dim{border-top:1px solid var(--line);padding:12px 0 4px}
+.rep-dim:first-of-type{border-top:0}
+.rep-dim-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.rep-dim-h b{font-size:14.5px;color:var(--txt)}
+.rep-score{font-size:12px;color:var(--gold);white-space:nowrap}
+.rep-dim p{margin:7px 0 0;font-size:13px;color:var(--dim);line-height:1.8}
+.rep-use{color:var(--gold2)!important}
+#buy-zone a.btn-sub.btn-link{display:inline-block;margin-top:10px;text-align:center}
+#buy-tip a{color:var(--gold)}
