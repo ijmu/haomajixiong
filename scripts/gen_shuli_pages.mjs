@@ -88,6 +88,7 @@ function page(idx) {
 ${CONSENT}
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="google-site-verification" content="0TBhpUE-L2VQR8fAB-SYRrNEBP-UvGDUBbsM5ufddM4">
 <meta name="theme-color" content="#0b0a10">
 <title>${esc(title)} | 号码玄机</title>
 <meta name="description" content="${esc(desc)}">
@@ -225,6 +226,7 @@ function segmentPage(seg) {
 ${CONSENT}
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="google-site-verification" content="0TBhpUE-L2VQR8fAB-SYRrNEBP-UvGDUBbsM5ufddM4">
 <meta name="theme-color" content="#0b0a10">
 <title>${esc(title)} | 号码玄机</title>
 <meta name="description" content="${esc(desc)}">
