@@ -3,7 +3,7 @@ import { analyze, validate, normalizeInput, recommend, fmtFull,
          sanitizePlans, sanitizeRec, caliberCompare, parseDeepLink, reportPreview } from './engine.js?v=20261210c';
 import { CIGROUP, CIZERO, FIVE, NUM, TAIL, WUXING_ORDER, WUXING_TEXT, LEVEL_W, numLevel, carrierOf }
   from './data.js?v=20261210c';
-import { initShare, drawCompareCard, exportCanvasImage } from './share.js?v=20261210d';
+import { initShare, drawCompareCard, exportCanvasImage } from './share.js?v=20261210e';
 import { initCompare } from './compare.js?v=20261210c';
 
 const $ = s => document.querySelector(s);

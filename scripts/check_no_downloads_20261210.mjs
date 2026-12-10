@@ -14,6 +14,11 @@ const PATTERNS = [
   { re: /Content-Disposition/i, name: 'Content-Disposition 附件头' },
   { re: /href\s*=\s*["'][^"']*\.(exe|msi|dmg|pkg|apk|zip|rar|7z|bat|ps1|scr|jar)["'?]/i, name: '可执行/压缩文件链接' },
   { re: /blob:/, name: 'blob: 引用' },
+  { re: /\bnew\s+Blob\s*\(/, name: 'Blob 文件生成' },
+  { re: /\bnew\s+File\s*\(/, name: 'File 文件生成' },
+  { re: /\batob\s*\(/, name: 'atob 解码生成文件' },
+  { re: /canShare\s*\(\s*\{\s*files/, name: '系统分享带文件' },
+  { re: /\.toBlob\s*\(/, name: 'canvas toBlob 文件生成' },
 ];
 
 let fails = 0;

@@ -168,15 +168,6 @@ function drawShareCard(r, clamp) {
   return cv;
 }
 
-function dataURLtoBlob(durl) {
-  const [head, b64] = durl.split(',');
-  const mime = /:(.*?);/.exec(head)[1];
-  const bin = atob(b64);
-  const u8 = new Uint8Array(bin.length);
-  for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
-  return new Blob([u8], { type: mime });
-}
-
 /* 分享不可用时的兜底：弹层展示图片，引导长按保存 */
 function showImageModal($, url, hint) {
   let m = $('#img-modal');
@@ -356,35 +347,30 @@ export function drawCompareCard(list, verdict, clamp) {
   return cv;
 }
 
-/* 出图后的统一链路：系统分享(带文件) → 弹层在线查看（长按/右键保存）。
+/* 出图后的统一链路：弹层在线查看（长按/右键保存）+ 可选文本分享。
    结果卡与对比卡共用，避免两条降级路径日后改不同步。
-   不做程序化文件下载（Safe Browsing 处置 2026-12-10）：图片只在页面内
-   展示，用户自行长按或右键保存，站点不触发任何下载。 */
+   不做程序化文件下载、不生成文件对象（Safe Browsing 处置 2026-12-10
+   两轮）：图片只以 data URL 在页面内展示，用户自行长按或右键保存；
+   系统分享只带标题/文案/链接，不带文件，站点不触发任何下载。 */
 export async function exportCanvasImage(cv, fname, title, text, io) {
   const { $, say } = io;
-  /* 不用 cv.toBlob：其回调在部分 WebView 里可能永不触发（实测把整个流程挂死，
-     toast 停在"正在生成…"不再前进）。toDataURL 是同步 API，先取数据 URL
-     再转 Blob 供系统分享，路径确定、无回调依赖。 */
   const durl = cv.toDataURL('image/png');
-  const blob = dataURLtoBlob(durl);
-  const file = new File([blob], fname, { type: 'image/png' });
-
+  showImageModal($, durl, '长按图片可保存到相册（电脑端右键另存）');
+  say('已生成分享图 · 长按图片保存');
   /* navigator.share 要求「用户激活」。激活过期时它不按规范抛 NotAllowedError，
      而是可能永久挂起（实测：toast 停在初始文案、整个流程卡死）。
-     双保险：① 无激活直接跳过系统分享走降级；② 有激活也加超时赛跑兜底。 */
+     双保险：① 无激活直接跳过系统分享；② 有激活也加超时赛跑兜底。
+     只分享文本与链接（不带文件），失败不影响已展示的弹层。 */
   const fresh = !navigator.userActivation || navigator.userActivation.isActive;
-  if (fresh && navigator.canShare && navigator.canShare({ files: [file] })) {
+  if (fresh && navigator.share) {
     try {
       await Promise.race([
-        navigator.share({ files: [file], title, text }),
+        navigator.share({ title, text, url: location.href }),
         new Promise((_, rej) => setTimeout(() => rej(new Error('share-timeout')), 10000))
       ]);
       say('✓ 已唤起系统分享');
-      return;
     } catch (e) {
-      if (e && e.name === 'AbortError') { say('已取消分享'); return; }
+      if (e && e.name === 'AbortError') say('已取消分享');
     }
   }
-  showImageModal($, durl, '长按图片可保存到相册（电脑端右键另存）');
-  say('已生成分享图 · 长按图片保存');
 }
