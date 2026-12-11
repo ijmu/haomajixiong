@@ -1,4 +1,7 @@
 User-agent: *
 Allow: /
 
+User-agent: Baiduspider
+Allow: /
+
 Sitemap: https://laicai.us.ci/sitemap.xml
